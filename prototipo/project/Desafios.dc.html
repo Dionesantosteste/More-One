@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — Desafios</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#3F43D6}a:hover{color:#2B2FB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F4F1; color: #15171A; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif">
+  <div style="flex-grow: 1; overflow-y: auto; padding: 60px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 14px; color: #5F6368; font-weight: 500">Programas prontos, um dia de cada vez</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Desafios</h1>
+    </div>
+
+    <a href="Desafio.dc.html" style="text-decoration: none; color: #15171A; background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 20px; padding: 10px; display: flex; align-items: center; gap: 12px">
+      <img src="/_blob/8520a8ab75d6a724ce3679e40a27b49c" alt="" style="width: 64px; height: 64px; border-radius: 14px; object-fit: cover; flex-shrink: 0">
+      <div style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+        <span style="font-size: 12px; font-weight: 700; color: #3D4A12; text-transform: uppercase; letter-spacing: 0.06em">Em andamento</span>
+        <span style="font-size: 16px; font-weight: 600">7 Dias com Deus</span>
+        <div style="height: 6px; border-radius: 3px; background: #EFEFEA"><div style="width: 57%; height: 6px; border-radius: 3px; background: #15171A"></div></div>
+      </div>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; padding-right: 6px">4/7</span>
+    </a>
+
+    <div style="background: #15171A; color: #F4F4F1; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 12px; font-weight: 700; color: #C8F04A; text-transform: uppercase; letter-spacing: 0.08em">Destaque · Pro</span>
+        <span style="font-size: 13px; color: #B9BCC2">1.189 capítulos</span>
+      </div>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em">Bíblia em 1 ano</span>
+      <span style="font-size: 14px; color: #B9BCC2; line-height: 1.45">3 a 4 capítulos por dia, com Salmos e Provérbios intercalados. Atrasou? O plano se reorganiza sozinho.</span>
+      <a href="Pro.dc.html" style="align-self: flex-start; height: 44px; padding: 0 18px; border-radius: 14px; background: #C8F04A; color: #15171A; font-weight: 700; font-size: 15px; display: flex; align-items: center; text-decoration: none">Começar em 1º de janeiro</a>
+    </div>
+
+    <a href="Assistente.dc.html" style="text-decoration: none; color: #15171A; border: 1.5px dashed #C9CAC3; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span style="flex-grow: 1; font-size: 15px"><b>Criar o seu desafio</b> conversando com o assistente</span>
+    </a>
+
+    <div role="group" aria-label="Filtrar por categoria" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+        <sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ c.pick }}" aria-pressed="true" style="flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 20px; border: none; background: #15171A; color: #F4F4F1; font: 600 14px Inter, sans-serif; cursor: pointer">{{ c.label }}</button>
+        </sc-if>
+        <sc-if value="{{ c.off }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ c.pick }}" aria-pressed="false" style="flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #E4E4DF; background: #FFFFFF; color: #15171A; font: 500 14px Inter, sans-serif; cursor: pointer">{{ c.label }}</button>
+        </sc-if>
+      </sc-for>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="6">
+        <a href="Desafio.dc.html" style="text-decoration: none; color: #15171A; background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+          <img src="{{ it.img }}" alt="" style="width: 100%; height: 120px; object-fit: cover; display: block">
+          <div style="padding: 12px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 15px; font-weight: 600; line-height: 1.25">{{ it.title }}</span>
+            <span style="font-size: 12px; color: #5F6368">{{ it.meta }}</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Navegação principal" style="height: 84px; box-sizing: border-box; padding: 8px 8px 26px; background: #FFFFFF; border-top: 1px solid #E4E4DF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex-shrink: 0">
+    <a href="Hoje.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Hoje</a>
+    <a href="Metas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Metas</a>
+    <a href="Desafios.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #15171A; font-size: 11px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="#C8F04A" stroke="#15171A" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Desafios</a>
+    <a href="Juntos.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M15.5 14.6c2.8-.3 5.2 1.4 6 4.6"/></svg>Juntos</a>
+    <a href="Progresso.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Todos' }; }
+  renderVals() {
+    const all = [
+      { title: '7 Dias de Gratidão', meta: '7 dias · 5 min/dia', cat: 'Mente', img: '/_blob/944bbe832c66f94dc559b1931e1492cb' },
+      { title: '21 Dias de Oração', meta: '21 dias · 10 min/dia', cat: 'Fé', img: '/_blob/1f4cfe92233f432be4dd074f2f401f13' },
+      { title: '7 Dias Sem Procrastinar', meta: '7 dias · 1 tarefa/dia', cat: 'Disciplina', img: '/_blob/63d0227a57954f4507d03b2e6ccc9048' },
+      { title: 'Detox Digital', meta: '21 dias · Pro', cat: 'Mente', img: '/_blob/ec8df1e329770aaa01966582822f8fe9' },
+      { title: '30 Dias de Disciplina', meta: '30 dias · Pro', cat: 'Disciplina', img: '/_blob/95c16f1f7f0697e32adce86b637c9911' },
+      { title: 'Casamento Forte', meta: '21 dias · em casal', cat: 'Casal', img: '/_blob/dbef77cd2d7ca83fb417a5360631a477' },
+      { title: '30 Dias Economizando', meta: '30 dias · Pro', cat: 'Finanças', img: '/_blob/f596d6d8e50f683ecc86e1f2d5130080' },
+      { title: 'Leitor em 30 Dias', meta: '30 dias · 15 min/dia', cat: 'Mente', img: '/_blob/04ef7f8a03959c10aa4ccfd2dc373d1c' }
+    ];
+    const labels = ['Todos', 'Fé', 'Mente', 'Disciplina', 'Casal', 'Finanças'];
+    const cat = this.state.cat;
+    return {
+      cats: labels.map((l) => ({ label: l, on: l === cat, off: l !== cat, pick: () => this.setState({ cat: l }) })),
+      items: cat === 'Todos' ? all : all.filter((i) => i.cat === cat)
+    };
+  }
+}
+</script>
+</body>
+</html>

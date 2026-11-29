@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "One More",
+    "slug": "one-more-habit-tracker",
+    "owner": "dionesantos",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "onemore",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.onemore.habittracker",
+      "buildNumber": "1.0.13",
+      "supportsTablet": false,
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "O One More usa a câmera para ler o QR de convite do casal.",
+        "NSPhotoLibraryUsageDescription": "O One More acessa suas fotos para usar uma imagem de fundo no story do seu dia."
+      }
+    },
+    "android": {
+      "package": "com.onemore.habittracker",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "backgroundColor": "#15171A",
+        "foregroundImage": "./assets/images/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#15171A",
+          "image": "./assets/images/icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-apple-authentication",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O One More usa a câmera para ler o QR de convite do casal.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O One More acessa suas fotos para usar uma imagem de fundo no story do seu dia.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#15171A"
+        }
+      ],
+      "expo-sharing",
+      "expo-font",
+      "./plugins/with-strip-push-entitlement.js"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5f67c305-acd8-4820-827c-dedd029e2cb6"
+      }
+    }
+  }
+}

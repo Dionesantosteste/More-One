@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — Pro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#3F43D6}a:hover{color:#2B2FB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F4F1; color: #15171A; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif">
+  <div style="flex-grow: 1; overflow-y: auto; padding: 56px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <a href="Hoje.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E4E4DF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </a>
+      <a href="Hoje.dc.html" style="font-size: 14px; font-weight: 600">Restaurar compra</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="align-self: flex-start; height: 28px; padding: 0 12px; border-radius: 14px; background: #15171A; color: #C8F04A; font-size: 12px; font-weight: 700; display: flex; align-items: center; letter-spacing: 0.06em">ONE MORE PRO</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em">Você já fez 112 check-ins. Imagine o próximo ano.</h1>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{ perks }}" as="p" hint-placeholder-count="5">
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 28px; height: 28px; border-radius: 9px; background: #C8F04A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 16px; font-weight: 600">{{ p.t }}</span>
+            <span style="font-size: 14px; color: #5F6368">{{ p.d }}</span>
+          </span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div role="radiogroup" aria-label="Plano" style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ plans }}" as="pl" hint-placeholder-count="2">
+        <button onClick="{{ pl.pick }}" role="radio" aria-checked="{{ pl.on }}" style="text-align: left; border-radius: 18px; padding: 16px; background: #FFFFFF; border: {{ pl.border }}; display: flex; align-items: center; gap: 12px; cursor: pointer; font-family: Inter, sans-serif; color: #15171A">
+          <span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid #15171A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <span style="width: 12px; height: 12px; border-radius: 6px; background: {{ pl.dot }}"></span>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+            <span style="font-size: 16px; font-weight: 700">{{ pl.name }}</span>
+            <span style="font-size: 13px; color: #5F6368">{{ pl.sub }}</span>
+          </span>
+          <sc-if value="{{ pl.badge }}" hint-placeholder-val="{{ false }}">
+            <span style="height: 26px; padding: 0 10px; border-radius: 13px; background: #15171A; color: #C8F04A; font-size: 12px; font-weight: 700; display: flex; align-items: center">7 dias grátis</span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600">Como funciona o teste</span>
+      <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+        <span style="display: flex; gap: 10px"><b style="width: 56px; flex-shrink: 0">Hoje</b><span style="color: #4A4E54">Acesso completo ao Pro.</span></span>
+        <span style="display: flex; gap: 10px"><b style="width: 56px; flex-shrink: 0">Dia 5</b><span style="color: #4A4E54">Avisamos que o teste está acabando.</span></span>
+        <span style="display: flex; gap: 10px"><b style="width: 56px; flex-shrink: 0">Dia 7</b><span style="color: #4A4E54">Começa a cobrança. Cancele quando quiser.</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding: 12px 20px 30px; background: #F4F4F1; border-top: 1px solid #E4E4DF; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+    <a href="Hoje.dc.html" style="height: 56px; border-radius: 16px; background: #15171A; color: #C8F04A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; text-decoration: none">{{ cta }}</a>
+    <span style="text-align: center; font-size: 12px; color: #5F6368">{{ fine }}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { plan: 'anual' }; }
+  renderVals() {
+    const sel = this.state.plan;
+    const raw = [
+      { id: 'anual', name: 'Anual', sub: '[PREÇO ANUAL]/ano · equivale a [PREÇO/MÊS]/mês', badge: true },
+      { id: 'mensal', name: 'Mensal', sub: '[PREÇO MENSAL]/mês', badge: false }
+    ];
+    return {
+      perks: [
+        { t: 'Hábitos e metas ilimitados', d: 'O plano grátis vai até 3 hábitos e 1 meta.' },
+        { t: 'Todos os desafios', d: 'Bíblia em 1 ano, Detox Digital, 30 Dias de Disciplina e mais.' },
+        { t: 'Juntos sem limites', d: 'Metas, tarefas e desafios a dois.' },
+        { t: 'Insights e previsão', d: 'Quando você vai bater a meta e o que está atrapalhando.' },
+        { t: 'Lembretes que tocam como alarme', d: 'Para as tarefas com horário que não podem passar.' }
+      ],
+      plans: raw.map((p) => ({
+        ...p, on: p.id === sel, dot: p.id === sel ? '#15171A' : 'transparent',
+        border: p.id === sel ? '2px solid #15171A' : '1px solid #E4E4DF',
+        pick: () => this.setState({ plan: p.id })
+      })),
+      cta: sel === 'anual' ? 'Começar 7 dias grátis' : 'Assinar mensal',
+      fine: sel === 'anual' ? 'Sem cobrança hoje. Depois, [PREÇO ANUAL]/ano.' : 'Renova todo mês. Cancele nos Ajustes do iPhone.'
+    };
+  }
+}
+</script>
+</body>
+</html>

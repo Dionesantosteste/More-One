@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — Assistente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#3F43D6}a:hover{color:#2B2FB0}
+@keyframes omdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F4F1; color: #15171A; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif">
+
+  <header style="padding: 56px 16px 12px; display: flex; align-items: center; gap: 12px; background: #F4F4F1; border-bottom: 1px solid #E4E4DF; flex-shrink: 0">
+    <a href="Hoje.dc.html" aria-label="Voltar para Hoje" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E4E4DF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <div style="width: 40px; height: 40px; border-radius: 12px; background: #15171A; color: #C8F04A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; flex-shrink: 0">+1</div>
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex-grow: 1">
+      <span style="font-weight: 700; font-size: 16px">Assistente</span>
+      <span style="font-size: 12px; color: #5F6368">Metas, hábitos, desafios e tarefas por conversa</span>
+    </div>
+    <button onClick="{{ reset }}" aria-label="Nova conversa" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E4E4DF; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>
+    </button>
+  </header>
+
+  <div ref="{{ scrollRef }}" role="log" aria-live="polite" style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{ messages }}" as="m" hint-placeholder-count="2">
+      <sc-if value="{{ m.isBot }}" hint-placeholder-val="{{ true }}">
+        <div style="align-self: flex-start; max-width: 86%; background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 18px 18px 18px 6px; padding: 12px 14px; font-size: 15px; line-height: 1.45; white-space: pre-line">{{ m.text }}</div>
+      </sc-if>
+      <sc-if value="{{ m.isMe }}" hint-placeholder-val="{{ false }}">
+        <div style="align-self: flex-end; max-width: 82%; background: #15171A; color: #F4F4F1; border-radius: 18px 18px 6px 18px; padding: 12px 14px; font-size: 15px; line-height: 1.45">{{ m.text }}</div>
+      </sc-if>
+      <sc-if value="{{ m.isCard }}" hint-placeholder-val="{{ false }}">
+        <div style="align-self: stretch; background: #15171A; color: #F4F4F1; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 12px; font-weight: 700; color: #C8F04A; text-transform: uppercase; letter-spacing: 0.08em">{{ m.kind }}</span>
+            <span style="font-size: 12px; color: #B9BCC2">{{ m.status }}</span>
+          </div>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em">{{ m.title }}</span>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ m.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; gap: 10px; font-size: 14px; line-height: 1.4">
+                <span style="width: 88px; flex-shrink: 0; color: #B9BCC2">{{ r.k }}</span>
+                <span style="font-weight: 500">{{ r.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ m.hasNote }}" hint-placeholder-val="{{ true }}">
+            <span style="font-size: 13px; color: #B9BCC2; line-height: 1.4; border-top: 1px solid #2C3036; padding-top: 10px">{{ m.note }}</span>
+          </sc-if>
+        </div>
+      </sc-if>
+    </sc-for>
+    <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+      <div aria-label="Assistente digitando" style="align-self: flex-start; background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 18px 18px 18px 6px; padding: 14px 16px; display: flex; gap: 5px">
+        <span style="width: 7px; height: 7px; border-radius: 4px; background: #5F6368; animation: omdot 1.2s infinite"></span>
+        <span style="width: 7px; height: 7px; border-radius: 4px; background: #5F6368; animation: omdot 1.2s .2s infinite"></span>
+        <span style="width: 7px; height: 7px; border-radius: 4px; background: #5F6368; animation: omdot 1.2s .4s infinite"></span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="padding: 10px 12px 28px; border-top: 1px solid #E4E4DF; background: #FFFFFF; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+    <div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px; padding: 0 12px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+        <sc-if value="{{ c.primary }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ c.pick }}" style="flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 22px; border: none; background: #C8F04A; color: #15171A; font: 700 14px Inter, sans-serif; cursor: pointer; white-space: nowrap">{{ c.label }}</button>
+        </sc-if>
+        <sc-if value="{{ c.plain }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ c.pick }}" style="flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #D5D6CF; background: #FFFFFF; color: #15171A; font: 500 14px Inter, sans-serif; cursor: pointer; white-space: nowrap">{{ c.label }}</button>
+        </sc-if>
+      </sc-for>
+      <sc-if value="{{ showLinks }}" hint-placeholder-val="{{ false }}">
+        <a href="Metas.dc.html" style="flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 22px; background: #15171A; color: #C8F04A; font-weight: 700; font-size: 14px; display: flex; align-items: center; text-decoration: none; white-space: nowrap">Ver em Metas</a>
+        <a href="Hoje.dc.html" style="flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #D5D6CF; color: #15171A; font-weight: 500; font-size: 14px; display: flex; align-items: center; text-decoration: none; white-space: nowrap">Ir para Hoje</a>
+      </sc-if>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <label for="om-chat-in" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Mensagem para o assistente</label>
+      <input id="om-chat-in" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="Ex.: quero ler a Bíblia este ano" style="flex-grow: 1; min-width: 0; height: 48px; border-radius: 24px; border: 1px solid #D5D6CF; background: #F4F4F1; padding: 0 16px; font: 400 15px Inter, sans-serif; color: #15171A">
+      <button onClick="{{ send }}" aria-label="Enviar" style="width: 48px; height: 48px; border-radius: 24px; border: none; background: #15171A; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#C8F04A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+      <button aria-label="Falar por voz" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #D5D6CF; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.el = null;
+    this.scrollRef = (el) => { this.el = el; };
+    this.state = this.initial();
+  }
+  initial() {
+    return {
+      flow: null, step: 0, ans: {}, phase: 'idle', draft: '', typing: false,
+      messages: [{ who: 'bot', text: 'Oi! Me diga o que você quer conquistar, do seu jeito. Eu faço as perguntas certas e monto a meta, os hábitos ou o desafio para você.' }]
+    };
+  }
+  componentDidUpdate() { if (this.el) this.el.scrollTop = this.el.scrollHeight; }
+
+  flows() {
+    return {
+      biblia: {
+        kind: 'Meta + hábito',
+        steps: [
+          { key: 'prazo', q: 'Ótimo objetivo! A Bíblia tem 1.189 capítulos.\nPara terminar ainda em 2026 (faltam 33 dias) seriam 36 capítulos por dia, umas 2h30 de leitura. Que tal um ano inteiro?', opts: ['O ano de 2027 inteiro', '12 meses a partir de amanhã'] },
+          { key: 'dias', q: 'Em quais dias você quer ler?', opts: ['Todos os dias', 'Segunda a sábado', 'Segunda a sexta'] },
+          { key: 'feriados', q: 'E nos feriados nacionais? São 10 no período.', opts: ['Pausar nos feriados', 'Ler normalmente'] },
+          { key: 'hora', q: 'Que horas eu te lembro?', opts: ['06:30', '12:00', '21:00'] }
+        ]
+      },
+      academia: {
+        kind: 'Meta + hábito',
+        steps: [
+          { key: 'periodo', q: '150 treinos no ano dá umas 3 vezes por semana. Em qual período?', opts: ['Em 2027', 'Próximos 12 meses'] },
+          { key: 'dias', q: 'Quais dias costumam funcionar para você?', opts: ['Seg, qua e sex', 'Ter, qui e sáb', 'Qualquer dia, conto por semana'] },
+          { key: 'folga', q: 'Quer reservar semanas de folga para férias ou imprevistos?', opts: ['Sem folga', '2 semanas', '4 semanas'] },
+          { key: 'hora', q: 'Que horas eu te lembro nos dias de treino?', opts: ['06:00', '12:00', '18:30'] }
+        ]
+      },
+      acucar: {
+        kind: 'Desafio',
+        steps: [
+          { key: 'regra', q: 'Bora! O que conta como “açúcar” para você?', opts: ['Só doces e refrigerante', 'Tudo com açúcar adicionado'] },
+          { key: 'inicio', q: 'Quando começa?', opts: ['Amanhã, seg 30/nov', 'Segunda, 7/dez'] },
+          { key: 'quem', q: 'Quer fazer junto com a Ana?', opts: ['Sozinho', 'Com a Ana'] }
+        ]
+      }
+    };
+  }
+
+  summary(flow, a) {
+    if (flow === 'biblia') {
+      const base = { 'Todos os dias': [365, 10], 'Segunda a sábado': [313, 10], 'Segunda a sexta': [261, 7] }[a.dias] || [365, 10];
+      const pausa = a.feriados === 'Pausar nos feriados';
+      const days = base[0] - (pausa ? base[1] : 0);
+      const per = Math.floor(1189 / days);
+      const extra = 1189 - per * days;
+      const min = Math.round((1189 / days) * 4);
+      const prazo = a.prazo === 'O ano de 2027 inteiro' ? '1º/jan a 31/dez/2027' : '30/nov/2026 a 29/nov/2027';
+      return {
+        title: 'Ler a Bíblia inteira', rows: [
+          { k: 'Período', v: prazo },
+          { k: 'Dias', v: a.dias + (pausa ? ', sem feriados' : '') },
+          { k: 'Ritmo', v: days + ' dias de leitura: ' + (days - extra) + ' com ' + per + ' cap. e ' + extra + ' com ' + (per + 1) + ' cap.' },
+          { k: 'Tempo', v: 'cerca de ' + min + ' min por dia' },
+          { k: 'Ordem', v: 'Gênesis → Apocalipse' },
+          { k: 'Lembrete', v: a.hora }
+        ],
+        note: 'Atrasou? Eu redistribuo os capítulos que faltaram nos próximos dias, sem mudar o prazo.'
+      };
+    }
+    if (flow === 'academia') {
+      const off = { 'Sem folga': 0, '2 semanas': 2, '4 semanas': 4 }[a.folga] || 0;
+      const weeks = 52 - off;
+      const total = weeks * 3;
+      const ritmo = total >= 150
+        ? '3 treinos por semana em ' + weeks + ' semanas = ' + total + (total > 150 ? ' (' + (total - 150) + ' de margem)' : '')
+        : '3 por semana + ' + (150 - total) + ' semanas com 4 treinos';
+      return {
+        title: '150 treinos ' + (a.periodo === 'Em 2027' ? 'em 2027' : 'em 12 meses'), rows: [
+          { k: 'Hábito', v: 'Academia · ' + a.dias },
+          { k: 'Ritmo', v: ritmo },
+          { k: 'Folga', v: off ? off + ' semanas livres' : 'nenhuma' },
+          { k: 'Por mês', v: 'cerca de 13 treinos' },
+          { k: 'Lembrete', v: a.hora + ' nos dias de treino' }
+        ],
+        note: 'Faltou um treino? Eu sugiro outro dia na mesma semana para não perder o ritmo.'
+      };
+    }
+    const fim = a.inicio === 'Amanhã, seg 30/nov' ? '30/nov a 20/dez' : '7/dez a 27/dez';
+    return {
+      title: '21 dias sem açúcar', rows: [
+        { k: 'Regra', v: a.regra },
+        { k: 'Datas', v: fim },
+        { k: 'Todo dia', v: 'Check-in “Fiquei sem açúcar hoje”' },
+        { k: 'Domingo', v: 'Tarefa: planejar os lanches da semana' },
+        { k: 'Com', v: a.quem === 'Com a Ana' ? 'Você e a Ana (aparece em Juntos)' : 'Só você' }
+      ],
+      note: 'Escorregou? O desafio não zera: você marca o dia e eu acrescento um dia no final.'
+    };
+  }
+
+  push(msgs) { return this.state.messages.concat(msgs); }
+
+  botSay(build, delay) {
+    this.setState({ typing: true });
+    setTimeout(() => { this.setState(Object.assign({ typing: false }, build())); }, delay || 650);
+  }
+
+  start(flow, userText) {
+    const f = this.flows()[flow];
+    this.setState({ flow, step: 0, ans: {}, phase: 'asking', draft: '', messages: this.push([{ who: 'me', text: userText }]) });
+    this.botSay(() => ({ messages: this.state.messages.concat([{ who: 'bot', text: f.steps[0].q }]) }));
+  }
+
+  quickTask(userText) {
+    this.setState({ draft: '', messages: this.push([{ who: 'me', text: userText }]), flow: null, phase: 'done' });
+    this.botSay(() => ({
+      messages: this.state.messages.concat([
+        { who: 'card', kind: 'Tarefa', status: 'Criada', title: 'Dentista', rows: [{ k: 'Quando', v: 'Segunda, 30/nov · 15:00' }, { k: 'Lembrete', v: 'Alarme às 14:30' }], note: 'Data e hora eu entendo direto, sem perguntas. Já está em Hoje.' }
+      ])
+    }), 500);
+  }
+
+  answer(text) {
+    const { flow, step } = this.state;
+    const f = this.flows()[flow];
+    const key = f.steps[step].key;
+    const ans = Object.assign({}, this.state.ans, { [key]: text });
+    const next = step + 1;
+    this.setState({ ans, draft: '', messages: this.push([{ who: 'me', text }]) });
+    if (next < f.steps.length) {
+      this.setState({ step: next });
+      this.botSay(() => ({ messages: this.state.messages.concat([{ who: 'bot', text: f.steps[next].q }]) }));
+    } else {
+      const s = this.summary(flow, ans);
+      this.setState({ step: next, phase: 'confirm' });
+      this.botSay(() => ({
+        messages: this.state.messages.concat([
+          { who: 'bot', text: 'Montei assim. Confere?' },
+          Object.assign({ who: 'card', kind: f.kind, status: 'Rascunho' }, s)
+        ])
+      }), 900);
+    }
+  }
+
+  confirm() {
+    const msgs = this.state.messages.slice();
+    for (let i = msgs.length - 1; i >= 0; i--) { if (msgs[i].who === 'card') { msgs[i] = Object.assign({}, msgs[i], { status: 'Criado' }); break; } }
+    msgs.push({ who: 'me', text: 'Pode criar' });
+    this.setState({ messages: msgs, phase: 'done' });
+    const done = this.state.flow === 'acucar'
+      ? 'Pronto! O desafio começa na data escolhida e já aparece em Hoje.'
+      : 'Pronto! A meta está em Metas e o hábito já aparece em Hoje no dia certo.';
+    this.botSay(() => ({ messages: this.state.messages.concat([{ who: 'bot', text: done }]) }), 500);
+  }
+
+  adjust() {
+    const flow = this.state.flow;
+    const f = this.flows()[flow];
+    this.setState({ step: 0, ans: {}, phase: 'asking', messages: this.push([{ who: 'me', text: 'Quero ajustar' }]) });
+    this.botSay(() => ({ messages: this.state.messages.concat([{ who: 'bot', text: 'Claro, vamos de novo. ' + f.steps[0].q }]) }));
+  }
+
+  route(text) {
+    const t = text.toLowerCase();
+    if (/b[ií]blia|evangelho|cap[ií]tulo/.test(t)) return this.start('biblia', text);
+    if (/academia|treino|treinar|muscula/.test(t)) return this.start('academia', text);
+    if (/a[cç][uú]car|doce/.test(t)) return this.start('acucar', text);
+    if (/\d{1,2}(:\d{2}|h)/.test(t)) return this.quickTask(text);
+    this.setState({ draft: '', messages: this.push([{ who: 'me', text }]) });
+    this.botSay(() => ({ messages: this.state.messages.concat([{ who: 'bot', text: 'Neste protótipo eu entendo leitura da Bíblia, academia, desafio sem açúcar e tarefas com horário. No app, a IA entende qualquer pedido.' }]) }));
+  }
+
+  submit(text) {
+    const v = (text || '').trim();
+    if (!v || this.state.typing) return;
+    if (this.state.phase === 'asking') return this.answer(v);
+    return this.route(v);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const pick = (label, fn, primary) => ({ label, pick: fn, primary: !!primary, plain: !primary });
+    let chips = [];
+    if (!s.typing) {
+      if (s.phase === 'idle') {
+        chips = [
+          pick('Quero ler a Bíblia este ano', () => this.submit('Quero ler a Bíblia este ano')),
+          pick('Ir à academia 150 vezes no ano', () => this.submit('Quero ir à academia 150 vezes no ano')),
+          pick('Desafio 21 dias sem açúcar', () => this.submit('Criar um desafio de 21 dias sem açúcar')),
+          pick('Dentista amanhã 15h', () => this.submit('Dentista amanhã 15h'))
+        ];
+      } else if (s.phase === 'asking') {
+        const st = this.flows()[s.flow].steps[s.step];
+        chips = st ? st.opts.map((o) => pick(o, () => this.submit(o))) : [];
+      } else if (s.phase === 'confirm') {
+        chips = [pick(s.flow === 'acucar' ? 'Criar desafio' : 'Criar meta', () => this.confirm(), true), pick('Ajustar', () => this.adjust())];
+      } else if (s.phase === 'done') {
+        chips = [pick('Criar outra coisa', () => this.setState(this.initial()))];
+      }
+    }
+    const messages = s.messages.map((m) => Object.assign({}, m, {
+      isBot: m.who === 'bot', isMe: m.who === 'me', isCard: m.who === 'card',
+      rows: m.rows || [], hasNote: !!m.note
+    }));
+    return {
+      messages, chips, typing: s.typing, draft: s.draft,
+      showLinks: s.phase === 'done' && !s.typing,
+      scrollRef: this.scrollRef,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onKey: (e) => { if (e.key === 'Enter') this.submit(this.state.draft); },
+      send: () => this.submit(this.state.draft),
+      reset: () => this.setState(this.initial())
+    };
+  }
+}
+</script>
+</body>
+</html>

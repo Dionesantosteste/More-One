@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "One More",
+    "slug": "one-more-habit-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./icon-512.png",
+    "userInterfaceStyle": "light",
+    "scheme": "onemore",
+    "splash": {
+      "image": "./splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F8F7F3"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.onemore.habittracker",
+      "buildNumber": "1.0.11",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSAlarmKitUsageDescription": "O One More usa alarmes do sistema para lembrar suas tarefas com horário até você tocar em Parar."
+      }
+    },
+    "android": {
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./icon-512.png",
+        "backgroundColor": "#F8F7F3"
+      },
+      "package": "com.onemore.habittracker",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./icon-192.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permita que o One More acesse sua câmera para ler o QR do casal e compartilhar conquistas.",
+          "microphonePermission": "Permita que o One More use o microfone ao gravar vídeos curtos para compartilhar suas conquistas."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita que o One More acesse suas fotos para você compartilhar conquistas com imagens da galeria.",
+          "cameraPermission": "Permita que o One More acesse sua câmera para ler o QR do casal e compartilhar conquistas."
+        }
+      ],
+      "expo-apple-authentication",
+      "expo-font",
+      "expo-video",
+      "./plugins/withStripPushEntitlement.js"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "5f67c305-acd8-4820-827c-dedd029e2cb6"
+      }
+    },
+    "owner": "dionesantos"
+  }
+}

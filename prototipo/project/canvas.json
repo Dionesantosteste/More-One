@@ -1,0 +1,26 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-29T12:40:00Z" },
+  "title": "One More — Protótipo 2.0",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Boas-vindas", "is_interactive": true, "radius": 44 },
+    "Hoje.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Hoje", "is_interactive": true, "radius": 44 },
+    "Metas.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Metas", "is_interactive": true, "radius": 44 },
+    "Desafios.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 · Desafios", "is_interactive": true, "radius": 44 },
+    "Desafio.dc.html": { "x": 1880, "y": 0, "w": 390, "h": 844, "title": "5 · Desafio em andamento", "is_interactive": true, "radius": 44 },
+    "Juntos.dc.html": { "x": 0, "y": 1264, "w": 390, "h": 844, "title": "6 · Juntos (casal)", "is_interactive": true, "radius": 44 },
+    "Progresso.dc.html": { "x": 470, "y": 1264, "w": 390, "h": 844, "title": "7 · Progresso", "is_interactive": true, "radius": 44 },
+    "Compartilhar.dc.html": { "x": 940, "y": 1264, "w": 390, "h": 844, "title": "8 · Compartilhar o dia", "is_interactive": true, "radius": 44 },
+    "Pro.dc.html": { "x": 1410, "y": 1264, "w": 390, "h": 844, "title": "9 · One More Pro", "is_interactive": true, "radius": 44 },
+    "Assistente.dc.html": { "x": 2320, "y": 1264, "w": 390, "h": 844, "title": "10 · Assistente (criar por chat)", "is_interactive": true, "radius": 44 }
+  },
+  "order": ["Main.dc.html", "Hoje.dc.html", "Metas.dc.html", "Desafios.dc.html", "Desafio.dc.html", "Juntos.dc.html", "Progresso.dc.html", "Compartilhar.dc.html", "Pro.dc.html", "Assistente.dc.html"],
+  "notes": {
+    "t1": { "x": 0, "y": -300, "text": "Núcleo: entrar, marcar o dia, metas e desafios", "kind": "title1", "maxW": 2270 },
+    "t2": { "x": 0, "y": 964, "text": "Engajamento: casal, progresso, compartilhar e Pro", "kind": "title1", "maxW": 1800 },
+    "n1": { "x": 1880, "y": 1264, "w": 360, "fill": "green", "size": "m", "text": "Como navegar: aperte Play em qualquer tela. A barra inferior troca de aba; em Hoje, toque no +1 dos hábitos — ao completar o dia aparece o botão de compartilhar.\n\nPrincípios da 2.0:\n• Uma tela principal (Hoje) com tudo do dia\n• Check-in em um toque (+1)\n• Metas viram sistemas de hábitos\n• Pro aparece no momento de valor, não no início" }
+  },
+  "designSystems": []
+}

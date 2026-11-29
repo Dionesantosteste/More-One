@@ -1,0 +1,96 @@
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+import { colors } from '@/theme';
+
+export type IconName =
+  | 'sun' | 'flag' | 'bolt' | 'people' | 'chart' | 'plus' | 'check' | 'chevron-right' | 'chevron-left'
+  | 'close' | 'flame' | 'alarm' | 'lock' | 'send' | 'mic' | 'refresh' | 'user' | 'trash' | 'qr' | 'share' | 'camera' | 'sparkle';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  color?: string;
+  /** Preenchimento de destaque (aba ativa). */
+  fill?: string;
+  strokeWidth?: number;
+}
+
+export function Icon({ name, size = 24, color = colors.ink, fill = 'none', strokeWidth = 2 }: Props) {
+  const p = { stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {name === 'sun' && (
+        <>
+          <Circle cx={12} cy={12} r={4.5} {...p} fill={fill} />
+          <Path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" {...p} />
+        </>
+      )}
+      {name === 'flag' && (
+        <>
+          <Path d="M5 4h11l-2 4 2 4H5z" {...p} fill={fill} />
+          <Path d="M5 21V4" {...p} />
+        </>
+      )}
+      {name === 'bolt' && <Path d="M13 2 4 14h7l-1 8 9-12h-7z" {...p} fill={fill} />}
+      {name === 'people' && (
+        <>
+          <Circle cx={9} cy={8} r={3.5} {...p} fill={fill} />
+          <Circle cx={17} cy={9} r={2.8} {...p} />
+          <Path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M15.5 14.6c2.8-.3 5.2 1.4 6 4.6" {...p} />
+        </>
+      )}
+      {name === 'chart' && <Path d="M4 20V10M10 20V4M16 20v-7M22 20H2" {...p} />}
+      {name === 'plus' && <Path d="M12 5v14M5 12h14" {...p} />}
+      {name === 'check' && <Path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
+      {name === 'chevron-right' && <Path d="M9 6l6 6-6 6" {...p} />}
+      {name === 'chevron-left' && <Path d="M15 6l-6 6 6 6" {...p} />}
+      {name === 'close' && <Path d="M6 6l12 12M18 6 6 18" {...p} />}
+      {name === 'flame' && (
+        <Path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.2-.5-2-1-3 2.5 1 5 4 5 7.5A7 7 0 0 1 5 15.5C5 9.5 10 7 12 2z" fill={color} />
+      )}
+      {name === 'alarm' && (
+        <>
+          <Circle cx={12} cy={13} r={8} {...p} />
+          <Path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3" {...p} />
+        </>
+      )}
+      {name === 'lock' && (
+        <>
+          <Rect x={4} y={10} width={16} height={11} rx={3} {...p} />
+          <Path d="M8 10V7a4 4 0 0 1 8 0v3" {...p} />
+        </>
+      )}
+      {name === 'send' && <Path d="M12 19V5M5 12l7-7 7 7" {...p} />}
+      {name === 'mic' && (
+        <>
+          <Rect x={9} y={3} width={6} height={11} rx={3} {...p} />
+          <Path d="M5 11a7 7 0 0 0 14 0M12 18v3" {...p} />
+        </>
+      )}
+      {name === 'refresh' && <Path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" {...p} />}
+      {name === 'user' && (
+        <>
+          <Circle cx={12} cy={8} r={4} {...p} />
+          <Path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6" {...p} />
+        </>
+      )}
+      {name === 'trash' && <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" {...p} />}
+      {name === 'qr' && (
+        <>
+          <Rect x={3} y={3} width={7} height={7} rx={1.5} {...p} />
+          <Rect x={14} y={3} width={7} height={7} rx={1.5} {...p} />
+          <Rect x={3} y={14} width={7} height={7} rx={1.5} {...p} />
+          <Path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" {...p} />
+        </>
+      )}
+      {name === 'share' && <Path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" {...p} />}
+      {name === 'camera' && (
+        <>
+          <Path d="M4 8h3l2-3h6l2 3h3v11H4z" {...p} />
+          <Circle cx={12} cy={13} r={3.5} {...p} />
+        </>
+      )}
+      {name === 'sparkle' && <Path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" {...p} fill={fill} />}
+    </Svg>
+  );
+}

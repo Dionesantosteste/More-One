@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — 7 Dias com Deus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#3F43D6}a:hover{color:#2B2FB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F4F1; color: #15171A; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; overflow-y: auto">
+  <div style="position: relative; height: 300px; flex-shrink: 0">
+    <img src="/_blob/8520a8ab75d6a724ce3679e40a27b49c" alt="Ilustração do desafio 7 Dias com Deus" style="width: 390px; height: 300px; object-fit: cover; display: block">
+    <a href="Desafios.dc.html" aria-label="Voltar para Desafios" style="position: absolute; top: 56px; left: 16px; width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+  </div>
+
+  <div style="margin-top: -28px; position: relative; background: #F4F4F1; border-radius: 28px 28px 0 0; padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 600; color: #5F6368">Fé · 7 dias · 15 min por dia</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em">7 Dias com Deus</h1>
+    </div>
+
+    <div role="list" aria-label="Dias do desafio" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <div role="listitem" aria-label="{{ d.aria }}" style="height: 56px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: {{ d.bg }}; color: {{ d.fg }}; border: {{ d.border }}">
+          <span style="font-size: 10px; font-weight: 600; opacity: 0.8">DIA</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">{{ d.n }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5F6368; text-transform: uppercase; letter-spacing: 0.08em">Dia 4 · Refúgio</h2>
+      <div style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 20px; display: flex; flex-direction: column">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+          <label style="display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-bottom: 1px solid #EFEFEA; cursor: pointer">
+            <input type="checkbox" checked="{{ s.done }}" onChange="{{ s.toggle }}" style="width: 22px; height: 22px; accent-color: #15171A; margin: 1px 0 0; flex-shrink: 0">
+            <span style="display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 16px; font-weight: 600">{{ s.title }}</span>
+              <span style="font-size: 14px; color: #5F6368; line-height: 1.4">{{ s.desc }}</span>
+            </span>
+          </label>
+        </sc-for>
+      </div>
+    </div>
+
+    <blockquote style="margin: 0; padding: 18px; border-radius: 20px; background: #15171A; color: #F4F4F1; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; line-height: 1.35">“Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.”</span>
+      <span style="font-size: 13px; color: #B9BCC2">Salmo 46:1</span>
+    </blockquote>
+
+    <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+      <a href="Compartilhar.dc.html" style="height: 56px; border-radius: 16px; background: #C8F04A; color: #15171A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; text-decoration: none">Dia 4 concluído · Compartilhar</a>
+    </sc-if>
+    <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+      <div style="height: 56px; border-radius: 16px; background: #E4E4DF; color: #5F6368; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px">{{ leftLabel }}</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: { 0: true, 1: false, 2: false } }; }
+  renderVals() {
+    const days = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+      if (n < 4) return { n, bg: '#15171A', fg: '#C8F04A', border: '1px solid #15171A', aria: 'Dia ' + n + ' concluído' };
+      if (n === 4) return { n, bg: '#C8F04A', fg: '#15171A', border: '1px solid #15171A', aria: 'Dia 4, hoje' };
+      return { n, bg: '#FFFFFF', fg: '#5F6368', border: '1px solid #E4E4DF', aria: 'Dia ' + n };
+    });
+    const list = [
+      { title: 'Ler o Salmo 46', desc: '11 versículos · cerca de 3 min' },
+      { title: 'Oração de 10 minutos', desc: 'Entregue uma preocupação específica de hoje.' },
+      { title: 'Escrever uma frase', desc: 'Onde você precisa de refúgio esta semana?' }
+    ];
+    const steps = list.map((s, i) => ({
+      ...s, done: !!this.state.done[i],
+      toggle: () => this.setState({ done: { ...this.state.done, [i]: !this.state.done[i] } })
+    }));
+    const left = steps.filter((s) => !s.done).length;
+    return {
+      days, steps, allDone: left === 0, notDone: left > 0,
+      leftLabel: left === 1 ? 'Falta 1 passo para fechar o dia' : 'Faltam ' + left + ' passos para fechar o dia'
+    };
+  }
+}
+</script>
+</body>
+</html>

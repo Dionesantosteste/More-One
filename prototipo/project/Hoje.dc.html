@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — Hoje</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#3F43D6}a:hover{color:#2B2FB0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F4F1; color: #15171A; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; position: relative">
+  <div style="flex-grow: 1; overflow-y: auto; padding: 60px 20px 96px; display: flex; flex-direction: column; gap: 20px">
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; color: #5F6368; font-weight: 500">Domingo, 29 de novembro</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Hoje</h1>
+      </div>
+      <a href="Progresso.dc.html" aria-label="Sequência de 12 dias" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E4E4DF; display: flex; align-items: center; gap: 6px; text-decoration: none; color: #15171A; font-weight: 700; font-size: 15px">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#E8613C"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.2-.5-2-1-3 2.5 1 5 4 5 7.5A7 7 0 0 1 5 15.5C5 9.5 10 7 12 2z"/></svg>
+        12
+      </a>
+    </div>
+
+    <div style="background: #15171A; color: #F4F4F1; border-radius: 24px; padding: 20px; display: flex; align-items: center; gap: 18px">
+      <div style="width: 84px; height: 84px; position: relative; flex-shrink: 0">
+        <svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="{{ doneCount }} de {{ total }} hábitos feitos">
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#2C3036" stroke-width="10"></circle>
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#C8F04A" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{ dash }}" transform="rotate(-90 42 42)"></circle>
+        </svg>
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">{{ doneCount }}/{{ total }}</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.15">{{ headline }}</span>
+        <span style="font-size: 14px; color: #B9BCC2; line-height: 1.4">{{ sub }}</span>
+        <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+          <a href="Compartilhar.dc.html" style="margin-top: 4px; align-self: flex-start; height: 36px; padding: 0 14px; border-radius: 18px; background: #C8F04A; color: #15171A; font-weight: 700; font-size: 14px; display: flex; align-items: center; text-decoration: none">Compartilhar o dia</a>
+        </sc-if>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5F6368; text-transform: uppercase; letter-spacing: 0.08em">Hábitos</h2>
+      <sc-for list="{{ habits }}" as="h" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 18px; padding: 14px 14px 14px 16px; display: flex; align-items: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+            <span style="font-size: 16px; font-weight: 600">{{ h.name }}</span>
+            <span style="font-size: 13px; color: #5F6368">{{ h.meta }}</span>
+          </div>
+          <sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ h.toggle }}" aria-label="Desmarcar {{ h.name }}" style="width: 52px; height: 52px; border-radius: 16px; border: none; background: #C8F04A; color: #15171A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+          </sc-if>
+          <sc-if value="{{ h.todo }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ h.toggle }}" aria-label="Marcar {{ h.name }}" style="width: 52px; height: 52px; border-radius: 16px; border: 1.5px solid #15171A; background: #FFFFFF; color: #15171A; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; cursor: pointer">+1</button>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <a href="Desafio.dc.html" style="text-decoration: none; color: #15171A; background: #E9F9B8; border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px">
+      <div style="width: 48px; height: 48px; border-radius: 14px; background: #15171A; color: #C8F04A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; flex-shrink: 0">4/7</div>
+      <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+        <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #3D4A12">Desafio · 7 Dias com Deus</span>
+        <span style="font-size: 16px; font-weight: 600">Leitura de hoje: Salmo 46</span>
+      </div>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5F6368; text-transform: uppercase; letter-spacing: 0.08em">Tarefas</h2>
+        <span style="font-size: 13px; color: #5F6368">digite “médico 15:30”</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E4E4DF; border-radius: 18px; display: flex; flex-direction: column">
+        <sc-for list="{{ tasks }}" as="t" hint-placeholder-count="3">
+          <label style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EFEFEA; cursor: pointer; min-height: 24px">
+            <input type="checkbox" checked="{{ t.done }}" onChange="{{ t.toggle }}" style="width: 22px; height: 22px; accent-color: #15171A; margin: 0">
+            <span style="flex-grow: 1; font-size: 15px; font-weight: 500">{{ t.title }}</span>
+            <sc-if value="{{ t.hasTime }}" hint-placeholder-val="{{ true }}">
+              <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: #3F43D6">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3F43D6" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>
+                {{ t.time }}
+              </span>
+            </sc-if>
+            <sc-if value="{{ t.shared }}" hint-placeholder-val="{{ false }}">
+              <span aria-label="Compartilhada com Ana" style="width: 26px; height: 26px; border-radius: 13px; background: #FBD5C8; color: #7A2A12; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span>
+            </sc-if>
+          </label>
+        </sc-for>
+        <a href="Assistente.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: #4A4E54; font-size: 15px; text-decoration: none; min-height: 24px">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4A4E54" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Nova tarefa
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <a href="Assistente.dc.html" aria-label="Criar com o assistente" style="position: absolute; right: 20px; bottom: 100px; width: 60px; height: 60px; border-radius: 20px; background: #15171A; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(21,23,26,0.28)">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#C8F04A" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
+
+  <nav aria-label="Navegação principal" style="height: 84px; box-sizing: border-box; padding: 8px 8px 26px; background: #FFFFFF; border-top: 1px solid #E4E4DF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex-shrink: 0">
+    <a href="Hoje.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #15171A; font-size: 11px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="#C8F04A" stroke="#15171A" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" fill="none"/></svg>Hoje</a>
+    <a href="Metas.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Metas</a>
+    <a href="Desafios.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Desafios</a>
+    <a href="Juntos.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M15.5 14.6c2.8-.3 5.2 1.4 6 4.6"/></svg>Juntos</a>
+    <a href="Progresso.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #5F6368; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { done: { 0: true, 1: false, 2: true, 3: false }, tasks: { 0: false, 1: false, 2: true } };
+  }
+  renderVals() {
+    const list = [
+      { name: 'Beber 2 L de água', meta: 'Todo dia · 12 dias seguidos' },
+      { name: 'Ler 10 páginas', meta: 'Meta: 12 livros em 2027 · livro 3' },
+      { name: 'Treinar 30 min', meta: 'Seg, qua, sex · Meta: correr 10 km' },
+      { name: 'Oração da manhã', meta: 'Todo dia · Desafio 7 Dias com Deus' }
+    ];
+    const d = this.state.done;
+    const habits = list.map((h, i) => ({
+      ...h, done: !!d[i], todo: !d[i],
+      toggle: () => this.setState({ done: { ...this.state.done, [i]: !this.state.done[i] } })
+    }));
+    const doneCount = habits.filter((h) => h.done).length;
+    const total = habits.length;
+    const c = 2 * Math.PI * 34;
+    const dash = (c * doneCount / total) + ' ' + c;
+    const left = total - doneCount;
+    const allDone = left === 0;
+    const tl = [
+      { title: 'Médico', time: '15:30' },
+      { title: 'Comprar presente da mãe', time: '', shared: true },
+      { title: 'Pagar conta de luz', time: '' }
+    ];
+    const tasks = tl.map((t, i) => ({
+      ...t, hasTime: !!t.time, shared: !!t.shared, done: !!this.state.tasks[i],
+      toggle: () => this.setState({ tasks: { ...this.state.tasks, [i]: !this.state.tasks[i] } })
+    }));
+    return {
+      habits, tasks, doneCount, total, dash, allDone,
+      headline: allDone ? 'Dia completo!' : (left === 1 ? 'Falta só mais um' : 'Faltam ' + left + ' hábitos'),
+      sub: allDone ? 'Sequência garantida: 13 dias.' : 'Complete para manter a sequência de 12 dias.'
+    };
+  }
+}
+</script>
+</body>
+</html>

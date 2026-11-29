@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — Boas-vindas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#C8F04A}a:hover{color:#E2FF8A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #15171A; color: #F4F4F1; display: flex; flex-direction: column; padding: 72px 24px 40px; gap: 32px; font-family: Inter, system-ui, sans-serif">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <div style="width: 40px; height: 40px; border-radius: 12px; background: #C8F04A; color: #15171A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">+1</div>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">One More</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; line-height: 1.02; letter-spacing: -0.03em">Um passo a mais.<br><span style="color: #C8F04A">Todo dia.</span></h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #B9BCC2">Hábitos, metas e desafios num lugar só. Você marca o dia em um toque e vê onde está chegando.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="font-size: 13px; font-weight: 600; color: #B9BCC2; text-transform: uppercase; letter-spacing: 0.08em">O que você quer construir?</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ areas }}" as="a" hint-placeholder-count="6">
+        <sc-if value="{{ a.on }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ a.toggle }}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #C8F04A; background: #C8F04A; color: #15171A; font: 600 15px Inter, sans-serif; cursor: pointer">{{ a.label }}</button>
+        </sc-if>
+        <sc-if value="{{ a.off }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ a.toggle }}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #3A3E45; background: transparent; color: #F4F4F1; font: 500 15px Inter, sans-serif; cursor: pointer">{{ a.label }}</button>
+        </sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px; align-items: stretch">
+    <a href="Hoje.dc.html" style="height: 56px; border-radius: 16px; background: #C8F04A; color: #15171A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; text-decoration: none">Começar com {{ count }} áreas</a>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <a href="Hoje.dc.html" style="height: 52px; border-radius: 16px; background: #F4F4F1; color: #15171A; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 16px; text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#15171A"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.2zM14 5.3c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+        Continuar com a Apple
+      </a>
+      <p style="margin: 0; text-align: center; font-size: 14px; color: #B9BCC2">Já tem conta? <a href="Hoje.dc.html" style="font-weight: 600">Entrar</a></p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: { 'Saúde': true, 'Fé': true, 'Disciplina': true } }; }
+  renderVals() {
+    const labels = ['Saúde', 'Fé', 'Disciplina', 'Leitura', 'Relacionamento', 'Finanças', 'Mente'];
+    const on = this.state.on;
+    const areas = labels.map((l) => ({
+      label: l, on: !!on[l], off: !on[l],
+      toggle: () => this.setState({ on: { ...this.state.on, [l]: !this.state.on[l] } })
+    }));
+    return { areas, count: Object.values(on).filter(Boolean).length };
+  }
+}
+</script>
+</body>
+</html>

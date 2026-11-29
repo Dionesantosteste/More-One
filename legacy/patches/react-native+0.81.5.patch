@@ -1,0 +1,28 @@
+diff --git a/node_modules/react-native/scripts/replace-rncore-version.js b/node_modules/react-native/scripts/replace-rncore-version.js
+index 1385b71..1f7ea5c 100644
+--- a/node_modules/react-native/scripts/replace-rncore-version.js
++++ b/node_modules/react-native/scripts/replace-rncore-version.js
+@@ -63,7 +63,22 @@ function replaceRNCoreConfiguration(
+ 
+   const finalLocation = 'React-Core-prebuilt';
+   console.log('Preparing the final location', finalLocation);
+-  fs.rmSync(finalLocation, {force: true, recursive: true});
++  try {
++    fs.rmSync(finalLocation, {
++      force: true,
++      recursive: true,
++      maxRetries: 5,
++      retryDelay: 200,
++    });
++  } catch (err) {
++    // macOS: fs.rmSync can throw ENOTEMPTY (file locks, indexing, etc.)
++    if (fs.existsSync(finalLocation)) {
++      const rm = spawnSync('rm', ['-rf', finalLocation], {stdio: 'inherit'});
++      if (rm.status !== 0) {
++        throw err;
++      }
++    }
++  }
+   fs.mkdirSync(finalLocation, {recursive: true});
+ 
+   console.log('Extracting the tarball', tarballURLPath);

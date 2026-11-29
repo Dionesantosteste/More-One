@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>One More — Compartilhar o dia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#C8F04A}a:hover{color:#E2FF8A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1013; color: #F4F4F1; display: flex; flex-direction: column; align-items: center; padding: 56px 20px 28px; gap: 16px; font-family: Inter, system-ui, sans-serif">
+  <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: center">
+    <a href="Hoje.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; border-radius: 22px; background: #1F2227; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#F4F4F1" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </a>
+    <span style="font-weight: 600; font-size: 16px">Compartilhar o dia</span>
+    <span style="width: 44px"></span>
+  </div>
+
+  <div style="width: 300px; height: 533px; border-radius: 24px; overflow: hidden; position: relative; flex-shrink: 0; background: {{ storyBg }}">
+    <sc-if value="{{ isPhoto }}" hint-placeholder-val="{{ false }}">
+      <img src="/_blob/04ef7f8a03959c10aa4ccfd2dc373d1c" alt="Foto do momento" style="position: absolute; inset: 0; width: 300px; height: 533px; object-fit: cover">
+      <div style="position: absolute; inset: 0; background: rgba(14,16,19,0.55)"></div>
+    </sc-if>
+    <div style="position: relative; height: 100%; box-sizing: border-box; padding: 28px 24px; display: flex; flex-direction: column; gap: 18px; color: {{ storyFg }}">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="width: 28px; height: 28px; border-radius: 8px; background: #C8F04A; color: #15171A; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">+1</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">One More</span>
+      </div>
+      <div style="flex-grow: 1"></div>
+      <span style="font-size: 13px; font-weight: 600; opacity: 0.8">Domingo, 29 nov</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em">Dia<br>completo.</span>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ done }}" as="d" hint-placeholder-count="4">
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500">
+            <span style="width: 22px; height: 22px; border-radius: 7px; background: #C8F04A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#15171A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span style="text-decoration: line-through; text-decoration-thickness: 2px">{{ d }}</span>
+          </span>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="#E8613C"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.2-.5-2-1-3 2.5 1 5 4 5 7.5A7 7 0 0 1 5 15.5C5 9.5 10 7 12 2z"/></svg>
+        13 dias seguidos
+      </div>
+    </div>
+  </div>
+
+  <div role="group" aria-label="Estilo do story" style="display: flex; gap: 8px">
+    <sc-for list="{{ styles }}" as="s" hint-placeholder-count="3">
+      <sc-if value="{{ s.on }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ s.pick }}" aria-pressed="true" style="height: 40px; padding: 0 16px; border-radius: 20px; border: none; background: #F4F4F1; color: #15171A; font: 600 14px Inter, sans-serif; cursor: pointer">{{ s.label }}</button>
+      </sc-if>
+      <sc-if value="{{ s.off }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ s.pick }}" aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #3A3E45; background: transparent; color: #F4F4F1; font: 500 14px Inter, sans-serif; cursor: pointer">{{ s.label }}</button>
+      </sc-if>
+    </sc-for>
+  </div>
+
+  <div style="align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: auto">
+    <a href="Hoje.dc.html" style="height: 56px; border-radius: 16px; background: #C8F04A; color: #15171A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; text-decoration: none">Stories</a>
+    <a href="Hoje.dc.html" style="height: 56px; border-radius: 16px; background: #1F2227; color: #F4F4F1; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; text-decoration: none">Salvar</a>
+    <a href="Juntos.dc.html" style="height: 56px; border-radius: 16px; background: #1F2227; color: #F4F4F1; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; text-decoration: none">Enviar à Ana</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { style: 'Escuro' }; }
+  renderVals() {
+    const s = this.state.style;
+    const look = { 'Escuro': ['#15171A', '#F4F4F1'], 'Limão': ['#C8F04A', '#15171A'], 'Foto': ['#15171A', '#FFFFFF'] }[s];
+    return {
+      styles: ['Escuro', 'Limão', 'Foto'].map((l) => ({ label: l, on: l === s, off: l !== s, pick: () => this.setState({ style: l }) })),
+      isPhoto: s === 'Foto', storyBg: look[0], storyFg: look[1],
+      done: ['Beber 2 L de água', 'Ler 10 páginas', 'Treinar 30 min', 'Oração da manhã']
+    };
+  }
+}
+</script>
+</body>
+</html>
