@@ -17,9 +17,12 @@ export const colors = {
   lime: '#C8F04A',
   limeSoft: '#E9F9B8',
   limeInk: '#2F3A0C',
+  limeFaint: '#FAFDEF',
   indigo: '#3F43D6',
   indigoStrong: '#2B2FB0',
   indigoSoft: '#E3E4FB',
+  /** Índigo legível sobre fundo escuro. */
+  indigoLight: '#8D90F0',
   coral: '#E8613C',
   coralSoft: '#FDE3D9',
   coralInk: '#7A2A12',

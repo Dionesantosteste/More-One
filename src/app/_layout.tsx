@@ -87,6 +87,7 @@ function RootStack() {
           <Stack.Screen name="pro" options={{ presentation: 'modal' }} />
           <Stack.Screen name="desafio/[id]" />
           <Stack.Screen name="meta/[id]" />
+          <Stack.Screen name="tarefa/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="perfil" />
           <Stack.Screen name="parear" options={{ presentation: 'modal' }} />
         </Stack.Protected>

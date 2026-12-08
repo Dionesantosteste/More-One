@@ -1,38 +1,97 @@
 import { Link, router } from 'expo-router';
-import { useMemo } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ActionSheetIOS, Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
-import { Ring } from '@/components/ring';
-import { Card, Empty, Header, SectionLabel, Screen, tap } from '@/components/ui';
+import { Icon, type IconName } from '@/components/icon';
+import { Card, Empty, Header, Screen, tap } from '@/components/ui';
 import { VoiceFab } from '@/components/voice-fab';
 import { JOURNEY_CATALOG } from '@/data/challenges';
-import { addDays, diffDays, formatLong, formatShort } from '@/lib/dates';
+import { clockOf, groupAgenda, nowIndex, type AgendaEntry, type AgendaKind } from '@/lib/agenda';
+import { addDays, diffDays, formatLong, formatShort, isTime, startOfWeek, weekdayOf, weekdayShort } from '@/lib/dates';
 import { chapterRangeLabel, readingOffsetFor } from '@/lib/planner';
 import { describeSchedule } from '@/lib/schedule';
 import { dayStatus, habitDueOn, isDone, streak, weekCount } from '@/lib/stats';
 import { useApp } from '@/state/app';
 import { colors, fonts, type } from '@/theme';
-import type { Habit, Task } from '@/types';
+import type { ChallengeRun, Habit, Journey, Task } from '@/types';
+
+type Item =
+  | { type: 'habit'; habit: Habit }
+  | { type: 'task'; task: Task; shared: boolean }
+  | { type: 'challenge'; run: ChallengeRun; journey: Journey; day: number; title: string };
+
+/** Cor e ícone de cada tipo: limão = hábito, coral = desafio, índigo = tarefa. `bar` é a cor sobre fundo escuro. */
+const KINDS: { kind: AgendaKind; label: string; icon: IconName; dot: string; bar: string; bg: string; fg: string }[] = [
+  { kind: 'habit', label: 'Hábito', icon: 'repeat', dot: colors.lime, bar: colors.lime, bg: colors.limeSoft, fg: colors.limeInk },
+  { kind: 'challenge', label: 'Desafio', icon: 'bolt', dot: colors.coral, bar: colors.coral, bg: colors.coralSoft, fg: colors.coralInk },
+  { kind: 'task', label: 'Tarefa', icon: 'list', dot: colors.indigo, bar: colors.indigoLight, bg: colors.indigoSoft, fg: colors.indigoStrong },
+];
+const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k])) as Record<AgendaKind, (typeof KINDS)[number]>;
+const PLURAL: Record<AgendaKind, string> = { habit: 'Hábitos', challenge: 'Desafios', task: 'Tarefas' };
+
+/** Hora atual (HH:mm), atualizada a cada minuto. */
+function useClock(): string {
+  const [now, setNow] = useState(() => clockOf(new Date()));
+  useEffect(() => {
+    const id = setInterval(() => setNow(clockOf(new Date())), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
 
 export default function Hoje() {
   const app = useApp();
   const { today, habits, logIndex, goals, coupleGoals, runs, tasks, coupleTasks, couple, user, partnerName } = app;
+  const [hidden, setHidden] = useState<Set<AgendaKind>>(() => new Set());
+  const now = useClock();
 
-  const dueHabits = useMemo(() => habits.filter((h) => habitDueOn(h, logIndex, today)), [habits, logIndex, today]);
   const status = dayStatus(habits, logIndex, today);
   const currentStreak = streak(habits, logIndex, today);
   const left = status.due - status.done;
   const allGoals = [...goals, ...coupleGoals];
 
-  const activeRuns = runs.filter((r) => r.status === 'active' && r.startDate <= today);
-  const todayTasks = [
-    ...tasks.filter((t) => t.date === today || (t.date < today && !t.done)).map((t) => ({ t, shared: false })),
-    ...coupleTasks.filter((t) => t.date === today || (t.date < today && !t.done)).map((t) => ({ t, shared: true })),
-  ].sort((a, b) => Number(a.t.done) - Number(b.t.done) || (a.t.time ?? '99').localeCompare(b.t.time ?? '99'));
+  const entries = useMemo<AgendaEntry<Item>[]>(() => {
+    const list: AgendaEntry<Item>[] = [];
+    for (const h of habits) {
+      if (!habitDueOn(h, logIndex, today)) continue;
+      list.push({ kind: 'habit', key: `h-${h.id}`, time: isTime(h.reminderTime) ? h.reminderTime : null, done: isDone(logIndex, h.id, today), data: { type: 'habit', habit: h } });
+    }
+    for (const r of runs) {
+      if (r.status !== 'active' || r.startDate > today) continue;
+      const j = JOURNEY_CATALOG.find((x) => x.id === r.challengeId);
+      if (!j) continue;
+      const day = Math.min(j.durationDays, diffDays(r.startDate, today) + 1);
+      const title = j.days[day - 1]?.title ?? j.tagline;
+      list.push({ kind: 'challenge', key: `r-${r.id}`, time: null, done: r.completedDays.includes(day), data: { type: 'challenge', run: r, journey: j, day, title } });
+    }
+    const addTasks = (src: Task[], shared: boolean) => {
+      for (const t of src) {
+        if (t.date !== today && (t.date > today || t.done)) continue;
+        list.push({ kind: 'task', key: `${shared ? 'c' : 'u'}-${t.id}`, time: isTime(t.time) ? t.time : null, late: t.date < today, done: t.done, data: { type: 'task', task: t, shared } });
+      }
+    };
+    addTasks(tasks, false);
+    addTasks(coupleTasks, true);
+    return list;
+  }, [habits, logIndex, runs, tasks, coupleTasks, today]);
+
+  const sections = useMemo(() => groupAgenda(entries, hidden), [entries, hidden]);
+  const doneCount = entries.filter((e) => e.done).length;
+  const segments = [...entries].sort((a, b) => KINDS.findIndex((k) => k.kind === a.kind) - KINDS.findIndex((k) => k.kind === b.kind));
+
+  const week = useMemo(() => {
+    const monday = startOfWeek(today);
+    return Array.from({ length: 7 }, (_, i) => {
+      const key = addDays(monday, i);
+      const s = key <= today ? dayStatus(habits, logIndex, key) : null;
+      const dot = !s || s.due === 0 ? 'transparent' : s.complete ? colors.lime : s.done > 0 ? colors.partner : key === today ? colors.lineStrong : colors.line;
+      return { key, letter: weekdayShort(weekdayOf(key)).charAt(0).toUpperCase(), n: Number(key.slice(8)), dot };
+    });
+  }, [today, habits, logIndex]);
 
   const nudge =
     couple?.nudge && couple.nudge.from !== user?.uid && couple.nudge.at.slice(0, 10) >= addDays(today, -1) ? couple.nudge : null;
+  const tomorrowCount = tasks.filter((t) => t.date === addDays(today, 1)).length;
 
   const metaLine = (h: Habit): string => {
     const goal = allGoals.find((g) => g.id === h.goalId);
@@ -63,11 +122,146 @@ export default function Hoje() {
     void app.toggleCheckIn(h);
   };
 
+  const onTask = (t: Task, shared: boolean) => {
+    tap();
+    void app.toggleTask(t, shared);
+  };
+
   const taskMenu = (t: Task, shared: boolean) =>
     Alert.alert(t.title, undefined, [
+      { text: 'Editar', onPress: () => router.push({ pathname: '/tarefa/[id]', params: { id: t.id, shared: shared ? '1' : '0' } }) },
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Apagar tarefa', style: 'destructive', onPress: () => void app.deleteTask(t, shared) },
     ]);
+
+  const toggleKind = (k: AgendaKind) => {
+    tap();
+    setHidden((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
+  };
+
+  const renderEntry = (e: AgendaEntry<Item>) => {
+    const k = KIND[e.kind];
+    const it = e.data;
+    let body: ReactNode;
+    let control: ReactNode = null;
+    let onLongPress: (() => void) | undefined;
+    let cardStyle = null;
+
+    if (it.type === 'habit') {
+      const h = it.habit;
+      body = (
+        <>
+          <Text style={[styles.itemTitle, e.done && styles.doneText]}>{h.title}</Text>
+          <Text style={type.small}>{metaLine(h)}</Text>
+        </>
+      );
+      onLongPress = () => habitMenu(h);
+      control = (
+        <Pressable
+          onPress={() => onCheck(h)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: e.done }}
+          accessibilityLabel={e.done ? `Desmarcar ${h.title}` : `Marcar ${h.title}`}
+          hitSlop={6}
+          style={[styles.square, e.done && styles.squareOn]}
+        >
+          {e.done ? <Icon name="check" size={22} strokeWidth={2.6} /> : <Text style={styles.plusOne}>+1</Text>}
+        </Pressable>
+      );
+    } else if (it.type === 'task') {
+      const { task: t, shared } = it;
+      const late = !!e.late;
+      body = (
+        <>
+          <Text style={[styles.itemTitle, e.done && styles.doneText]} numberOfLines={2}>
+            {t.title}
+          </Text>
+          {late ? <Text style={[type.small, styles.lateText]}>Era para {formatShort(t.date, today)}</Text> : null}
+        </>
+      );
+      onLongPress = () => taskMenu(t, shared);
+      control = (
+        <>
+          {shared ? (
+            <View style={styles.partnerDot} accessibilityLabel={`Compartilhada com ${partnerName}`}>
+              <Text style={styles.partnerDotText}>{(partnerName ?? 'P').charAt(0)}</Text>
+            </View>
+          ) : null}
+          <Pressable
+            onPress={() => onTask(t, shared)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: e.done }}
+            accessibilityLabel={e.done ? `Desmarcar ${t.title}` : `Concluir ${t.title}`}
+            hitSlop={10}
+            style={[styles.circle, late && { borderColor: colors.danger }, e.done && { backgroundColor: late ? colors.danger : colors.indigo }]}
+          >
+            {e.done ? <Icon name="check" size={15} color={colors.surface} strokeWidth={3} /> : null}
+          </Pressable>
+        </>
+      );
+      if (late) cardStyle = styles.lateCard;
+    } else {
+      body = (
+        <>
+          <Text style={[styles.itemTitle, e.done && styles.doneText]} numberOfLines={2}>
+            {it.title}
+          </Text>
+          <Text style={type.small}>
+            {it.journey.title} · dia {it.day}/{it.journey.durationDays}
+          </Text>
+        </>
+      );
+      control = e.done ? (
+        <View style={[styles.square, styles.squareOn]}>
+          <Icon name="check" size={22} strokeWidth={2.6} />
+        </View>
+      ) : (
+        <Icon name="chevron-right" size={20} color={colors.coralInk} />
+      );
+      cardStyle = styles.challengeCard;
+    }
+
+    const card = (
+      <View style={[styles.card, { borderLeftColor: e.late ? colors.danger : k.dot }, cardStyle, e.done && it.type === 'habit' && styles.habitDone]}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={[styles.tag, { backgroundColor: e.late ? colors.surface : k.bg }]}>
+            <Icon name={k.icon} size={12} color={e.late ? colors.danger : k.fg} strokeWidth={2.4} />
+            <Text style={[styles.tagText, { color: e.late ? colors.danger : k.fg }]}>{k.label}</Text>
+          </View>
+          {body}
+        </View>
+        {control}
+      </View>
+    );
+
+    return (
+      <View key={e.key} style={styles.item}>
+        <Text style={styles.time}>{e.time ?? ''}</Text>
+        <View style={styles.rail}>
+          <View style={styles.railLine} />
+          <View style={[styles.railDot, { backgroundColor: e.late ? colors.danger : k.dot }]} />
+        </View>
+        <View style={{ flex: 1 }}>
+          {it.type === 'challenge' ? (
+            <Link href={{ pathname: '/desafio/[id]', params: { id: it.journey.id, run: it.run.id } }} asChild>
+              <Pressable accessibilityRole="link" accessibilityLabel={`Desafio ${it.journey.title}, dia ${it.day}: ${it.title}`}>
+                {card}
+              </Pressable>
+            </Link>
+          ) : (
+            <Pressable onLongPress={onLongPress} accessibilityHint={it.type === 'task' ? 'Toque e segure para editar ou apagar' : 'Toque e segure para mais opções'}>
+              {card}
+            </Pressable>
+          )}
+        </View>
+      </View>
+    );
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -92,25 +286,81 @@ export default function Hoje() {
           }
         />
 
+        <Link href="/progresso" asChild>
+          <Pressable style={styles.week} accessibilityRole="link" accessibilityLabel="Ver progresso da semana">
+            {week.map((d) => {
+              const isToday = d.key === today;
+              return (
+                <View key={d.key} style={[styles.day, isToday && styles.dayToday]}>
+                  <Text style={[styles.dayLetter, isToday && { color: colors.mutedOnDark }]}>{d.letter}</Text>
+                  <Text style={[styles.dayNum, isToday && { color: colors.onDark }]}>{d.n}</Text>
+                  <View style={[styles.dayDot, { backgroundColor: d.dot }]} />
+                </View>
+              );
+            })}
+          </Pressable>
+        </Link>
+
         {nudge ? (
           <Card tint={colors.partnerSoft}>
             <Text style={[type.bodyStrong, { color: colors.coralInk }]}>{partnerName} mandou um incentivo para você hoje. Bora fechar o dia!</Text>
           </Card>
         ) : null}
 
-        <Card dark style={styles.summary}>
-          <Ring done={status.done} total={status.due} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.summaryTitle}>
-              {status.due === 0 ? 'Nada para hoje' : status.complete ? 'Dia completo!' : left === 1 ? 'Falta só mais um' : `Faltam ${left} hábitos`}
-            </Text>
-            <Text style={styles.summarySub}>
-              {status.due === 0
-                ? 'Toque no + para criar seu primeiro hábito.'
-                : status.complete
-                  ? `Sequência garantida: ${currentStreak} ${currentStreak === 1 ? 'dia' : 'dias'}.`
-                  : `Complete para manter a sequência de ${currentStreak} ${currentStreak === 1 ? 'dia' : 'dias'}.`}
-            </Text>
+        {entries.length === 0 ? (
+          <Card>
+            <Empty
+              title="Seu dia está livre"
+              body="Toque no microfone e diga o que quer construir ou fazer hoje — o assistente monta o hábito, a tarefa e o lembrete."
+            />
+          </Card>
+        ) : (
+          <View style={styles.progress}>
+            <View style={styles.progressHead}>
+              <Text style={styles.progressTitle}>
+                {doneCount === entries.length ? 'Dia completo!' : `${doneCount} de ${entries.length} feitos`}
+              </Text>
+              {status.due > 0 ? (
+                <Text style={styles.progressSub}>
+                  {status.complete ? `Sequência garantida: ${currentStreak} ${currentStreak === 1 ? 'dia' : 'dias'}` : `${left} ${left === 1 ? 'hábito' : 'hábitos'} pela sequência`}
+                </Text>
+              ) : null}
+            </View>
+            <View style={styles.segments} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {segments.map((e) => (
+                <View key={e.key} style={[styles.segment, { backgroundColor: e.done ? KIND[e.kind].bar : colors.inkLine }]} />
+              ))}
+            </View>
+            <View style={styles.filters}>
+              {KINDS.map(({ kind, icon, bar }) => {
+                const all = entries.filter((e) => e.kind === kind);
+                if (!all.length) return null;
+                const off = hidden.has(kind);
+                const done = all.filter((e) => e.done).length;
+                return (
+                  <Pressable
+                    key={kind}
+                    onPress={() => toggleKind(kind)}
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked: !off }}
+                    accessibilityLabel={`Mostrar ${PLURAL[kind].toLowerCase()}`}
+                    style={[styles.filter, off && { opacity: 0.45 }]}
+                  >
+                    <View style={styles.filterHead}>
+                      <Icon name={icon} size={13} color={bar} strokeWidth={2.4} />
+                      <Text style={styles.filterLabel}>{PLURAL[kind]}</Text>
+                    </View>
+                    <Text style={styles.filterNum}>
+                      {done}
+                      <Text style={styles.filterTotal}>/{all.length}</Text>
+                    </Text>
+                    <View style={styles.miniBar}>
+                      <View style={{ width: `${(done / all.length) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: bar }} />
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
             {status.complete ? (
               <Link href="/compartilhar" asChild>
                 <Pressable style={styles.shareBtn} accessibilityRole="button">
@@ -119,106 +369,39 @@ export default function Hoje() {
               </Link>
             ) : null}
           </View>
-        </Card>
+        )}
 
-        <View style={{ gap: 10 }}>
-          <SectionLabel>Hábitos</SectionLabel>
-          {dueHabits.length === 0 ? (
-            <Card>
-              <Empty
-                title="Comece com um hábito"
-                body="Diga ao assistente o que você quer construir — ele monta o hábito e o lembrete."
-              />
-            </Card>
-          ) : (
-            dueHabits.map((h) => {
-              const done = isDone(logIndex, h.id, today);
-              return (
-                <Pressable key={h.id} onLongPress={() => habitMenu(h)} style={styles.habit} accessibilityHint="Toque e segure para mais opções">
-                  <View style={{ flex: 1, gap: 3 }}>
-                    <Text style={type.bodyStrong}>{h.title}</Text>
-                    <Text style={type.small}>{metaLine(h)}</Text>
-                  </View>
-                  <Pressable
-                    onPress={() => onCheck(h)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: done }}
-                    accessibilityLabel={done ? `Desmarcar ${h.title}` : `Marcar ${h.title}`}
-                    style={[styles.check, done ? styles.checkOn : styles.checkOff]}
-                  >
-                    {done ? <Icon name="check" size={24} strokeWidth={2.6} /> : <Text style={styles.plusOne}>+1</Text>}
-                  </Pressable>
-                </Pressable>
-              );
-            })
-          )}
-        </View>
-
-        {activeRuns.map((r) => {
-          const j = JOURNEY_CATALOG.find((x) => x.id === r.challengeId);
-          if (!j) return null;
-          const day = Math.min(j.durationDays, diffDays(r.startDate, today) + 1);
-          const dayTpl = j.days[day - 1];
+        {sections.map((s) => {
+          const nowAt = nowIndex(s, now);
+          const late = s.key === 'late';
           return (
-            <Link key={r.id} href={{ pathname: '/desafio/[id]', params: { id: j.id, run: r.id } }} asChild>
-              <Pressable style={styles.challenge} accessibilityRole="link">
-                <View style={styles.challengeBadge}>
-                  <Text style={styles.challengeBadgeText}>
-                    {day}/{j.durationDays}
-                  </Text>
-                </View>
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={styles.challengeKicker}>Desafio · {j.title}</Text>
-                  <Text style={type.bodyStrong} numberOfLines={2}>
-                    {dayTpl?.title ?? j.tagline}
-                  </Text>
-                </View>
-                <Icon name="chevron-right" size={20} />
-              </Pressable>
-            </Link>
+            <View key={s.key}>
+              <View style={styles.periodHead}>
+                <Text style={[type.label, { fontSize: 12 }, late && { color: colors.danger }]} accessibilityRole="header">
+                  {s.title}
+                </Text>
+              </View>
+              {s.items.map((e, i) => (
+                <Fragment key={e.key}>
+                  {i === nowAt ? <NowLine now={now} /> : null}
+                  {renderEntry(e)}
+                </Fragment>
+              ))}
+              {nowAt === s.items.length ? <NowLine now={now} /> : null}
+            </View>
           );
         })}
 
-        <View style={{ gap: 10 }}>
-          <SectionLabel right={<Text style={type.small}>ex.: “médico 15:30”</Text>}>Tarefas</SectionLabel>
-          <View style={styles.tasks}>
-            {todayTasks.map(({ t, shared }) => (
-              <Pressable
-                key={`${shared ? 'c' : 'u'}-${t.id}`}
-                onPress={() => {
-                  tap();
-                  void app.toggleTask(t, shared);
-                }}
-                onLongPress={() => taskMenu(t, shared)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: t.done }}
-                style={styles.taskRow}
-              >
-                <View style={[styles.box, t.done && styles.boxOn]}>{t.done ? <Icon name="check" size={16} color={colors.lime} strokeWidth={3} /> : null}</View>
-                <Text style={[styles.taskTitle, t.done && styles.taskDone]} numberOfLines={2}>
-                  {t.title}
-                  {t.date < today ? <Text style={styles.late}>{`  · ${formatShort(t.date)}`}</Text> : null}
-                </Text>
-                {t.time ? (
-                  <View style={styles.time}>
-                    <Icon name="alarm" size={14} color={colors.indigo} strokeWidth={2.2} />
-                    <Text style={styles.timeText}>{t.time}</Text>
-                  </View>
-                ) : null}
-                {shared ? (
-                  <View style={styles.partnerDot} accessibilityLabel={`Compartilhada com ${partnerName}`}>
-                    <Text style={styles.partnerDotText}>{(partnerName ?? 'P').charAt(0)}</Text>
-                  </View>
-                ) : null}
-              </Pressable>
-            ))}
-            <Pressable onPress={() => router.push({ pathname: '/assistente', params: { mode: 'task' } })} style={styles.newTask} accessibilityRole="button">
-              <Icon name="plus" size={20} color={colors.mutedStrong} />
-              <Text style={styles.newTaskText}>Nova tarefa</Text>
-            </Pressable>
-          </View>
-          {tasks.some((t) => t.date === addDays(today, 1)) ? (
-            <Text style={type.small}>{tasks.filter((t) => t.date === addDays(today, 1)).length} tarefa(s) para amanhã.</Text>
+        <View style={{ gap: 8 }}>
+          <Pressable onPress={() => router.push({ pathname: '/assistente', params: { mode: 'task' } })} style={styles.newTask} accessibilityRole="button">
+            <Icon name="plus" size={20} color={colors.mutedStrong} />
+            <Text style={styles.newTaskText}>Nova tarefa</Text>
+            <Text style={[type.small, { marginLeft: 'auto' }]}>ex.: “médico 15:30”</Text>
+          </Pressable>
+          {tomorrowCount ? (
+            <Text style={type.small}>
+              {tomorrowCount} {tomorrowCount === 1 ? 'tarefa' : 'tarefas'} para amanhã.
+            </Text>
           ) : null}
         </View>
       </Screen>
@@ -228,35 +411,75 @@ export default function Hoje() {
   );
 }
 
+function NowLine({ now }: { now: string }) {
+  return (
+    <View style={styles.now} accessibilityLabel={`Agora, ${now}`}>
+      <Text style={styles.nowText}>{now}</Text>
+      <View style={styles.nowLine}>
+        <View style={styles.nowDot} />
+      </View>
+    </View>
+  );
+}
+
+const TIME_W = 46;
+const RAIL_W = 18;
+
 const styles = StyleSheet.create({
   streak: { height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 6 },
   streakText: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 18, borderRadius: 24, padding: 20 },
-  summaryTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.onDark },
-  summarySub: { fontFamily: fonts.body, fontSize: 14, color: colors.mutedOnDark, lineHeight: 20 },
-  shareBtn: { marginTop: 4, alignSelf: 'flex-start', minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.lime, justifyContent: 'center' },
+
+  week: { flexDirection: 'row', gap: 6 },
+  day: { flex: 1, alignItems: 'center', gap: 3, paddingTop: 8, paddingBottom: 9, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  dayToday: { backgroundColor: colors.ink, borderColor: colors.ink },
+  dayLetter: { fontFamily: fonts.semibold, fontSize: 11, color: colors.muted },
+  dayNum: { fontFamily: fonts.display, fontSize: 17, color: colors.ink },
+  dayDot: { width: 6, height: 6, borderRadius: 3 },
+
+  progress: { backgroundColor: colors.ink, borderRadius: 24, padding: 18, gap: 14 },
+  progressTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.onDark },
+  progressSub: { fontFamily: fonts.body, fontSize: 13, color: colors.mutedOnDark },
+  progressHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+  segments: { flexDirection: 'row', gap: 3, height: 10 },
+  segment: { flex: 1, borderRadius: 3 },
+  filters: { flexDirection: 'row', gap: 8 },
+  filter: { flex: 1, backgroundColor: colors.inkSoft, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, gap: 6 },
+  filterHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  filterLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.mutedOnDark },
+  filterNum: { fontFamily: fonts.display, fontSize: 20, color: colors.onDark },
+  filterTotal: { fontFamily: fonts.display, fontSize: 14, color: colors.mutedOnDark },
+  miniBar: { height: 6, borderRadius: 3, backgroundColor: colors.inkLine, overflow: 'hidden' },
+  shareBtn: { alignSelf: 'flex-start', minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.lime, justifyContent: 'center' },
   shareText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
-  habit: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingVertical: 14, paddingLeft: 16, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  check: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.lime },
-  checkOff: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink },
-  plusOne: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
-  challenge: { backgroundColor: colors.limeSoft, borderRadius: 18, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  challengeBadge: { width: 52, height: 48, borderRadius: 14, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  challengeBadgeText: { fontFamily: fonts.display, fontSize: 15, color: colors.lime },
-  challengeKicker: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.7, textTransform: 'uppercase', color: '#3D4A12' },
-  tasks: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18 },
-  taskRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.lineSoft, minHeight: 52 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  boxOn: { backgroundColor: colors.ink },
-  taskTitle: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
-  taskDone: { color: colors.muted, textDecorationLine: 'line-through' },
-  late: { color: colors.danger, fontFamily: fonts.semibold, fontSize: 13 },
-  time: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  timeText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.indigo },
+
+  periodHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  item: { flexDirection: 'row', alignItems: 'stretch' },
+  time: { width: TIME_W, paddingTop: 16, fontFamily: fonts.displaySemi, fontSize: 14, color: colors.mutedStrong },
+  rail: { width: RAIL_W, alignItems: 'center' },
+  railLine: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: colors.line },
+  railDot: { marginTop: 19, width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, borderColor: colors.bg },
+  card: { marginVertical: 4, marginLeft: 6, borderRadius: 16, borderLeftWidth: 5, paddingVertical: 11, paddingLeft: 12, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  habitDone: { backgroundColor: colors.limeFaint },
+  lateCard: { backgroundColor: colors.coralSoft, borderColor: colors.partnerSoft, borderLeftColor: colors.danger },
+  challengeCard: { backgroundColor: colors.coralSoft, borderColor: colors.coralSoft, borderLeftColor: colors.coral },
+  tag: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
+  tagText: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase' },
+  itemTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  doneText: { color: colors.muted, textDecorationLine: 'line-through' },
+  lateText: { color: colors.danger, fontFamily: fonts.semibold },
+  square: { width: 44, height: 44, borderRadius: 14, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  squareOn: { backgroundColor: colors.lime, borderColor: colors.lime },
+  plusOne: { fontFamily: fonts.display, fontSize: 16, color: colors.ink },
+  circle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.indigo, alignItems: 'center', justifyContent: 'center' },
   partnerDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.partnerSoft, alignItems: 'center', justifyContent: 'center' },
   partnerDotText: { fontFamily: fonts.bold, fontSize: 12, color: colors.coralInk },
-  newTask: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, minHeight: 48 },
-  newTaskText: { fontFamily: fonts.body, fontSize: 15, color: colors.mutedStrong },
+
+  now: { flexDirection: 'row', alignItems: 'center', marginVertical: 4 },
+  nowText: { width: TIME_W, fontFamily: fonts.bold, fontSize: 12, color: colors.coral },
+  nowLine: { flex: 1, height: 2, backgroundColor: colors.coral, justifyContent: 'center' },
+  nowDot: { position: 'absolute', left: RAIL_W / 2 - 5, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.coral },
+
+  newTask: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, minHeight: 52, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.lineStrong },
+  newTaskText: { fontFamily: fonts.medium, fontSize: 15, color: colors.mutedStrong },
 });
