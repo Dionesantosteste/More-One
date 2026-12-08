@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chip } from '@/components/ui';
 import { authErrorMessage, onboardingDraft, signInWithApple } from '@/lib/auth';
 import { firebaseConfigured } from '@/lib/firebase';
+import { Onboarding } from '@/screens/onboarding';
 import { useApp } from '@/state/app';
 import { colors, fonts } from '@/theme';
 
@@ -14,23 +15,25 @@ const AREAS = ['Saúde', 'Fé', 'Disciplina', 'Leitura', 'Relacionamento', 'Fina
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
-  const { user, profile, saveProfile } = useApp();
+  const { user, profile } = useApp();
   const [areas, setAreas] = useState<string[]>(['Saúde', 'Fé', 'Disciplina']);
   const [name, setName] = useState(user?.displayName ?? '');
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<'name' | 'onboarding'>('name');
   const [appleAvailable, setAppleAvailable] = useState(false);
 
   useEffect(() => {
     if (Platform.OS === 'ios') void AppleAuthentication.isAvailableAsync().then(setAppleAvailable);
   }, []);
 
-  // Logado mas sem perfil: só falta o nome para entrar.
+  // Logado mas sem perfil: nome e, em seguida, o primeiro acesso.
   const needsProfile = !!user && !profile?.onboarded;
+  const chosenAreas = areas.length ? areas : onboardingDraft.areas;
 
   const toggle = (a: string) => setAreas((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
 
-  const finish = async (displayName: string) => {
-    await saveProfile({ name: displayName.trim() || 'Você', areas: areas.length ? areas : onboardingDraft.areas, onboarded: true });
+  const toOnboarding = () => {
+    if (name.trim()) setStage('onboarding');
   };
 
   const apple = async () => {
@@ -46,6 +49,10 @@ export default function Welcome() {
     }
   };
 
+  if (needsProfile && stage === 'onboarding') {
+    return <Onboarding name={name} areas={chosenAreas} onBack={() => setStage('name')} />;
+  }
+
   if (needsProfile) {
     return (
       <View style={[styles.screen, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24 }]}>
@@ -59,12 +66,12 @@ export default function Welcome() {
           autoFocus
           autoCapitalize="words"
           returnKeyType="done"
-          onSubmitEditing={() => void finish(name)}
+          onSubmitEditing={toOnboarding}
           style={styles.input}
           accessibilityLabel="Seu nome"
         />
         <View style={{ flex: 1 }} />
-        <Button label="Entrar no One More" disabled={!name.trim()} onPress={() => void finish(name)} />
+        <Button label="Continuar" disabled={!name.trim()} onPress={toOnboarding} />
       </View>
     );
   }
