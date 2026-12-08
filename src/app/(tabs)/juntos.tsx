@@ -1,12 +1,11 @@
-import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { formatAmount } from '@/components/goal-card';
+import { ChallengeBadge } from '@/components/challenge-badge';
 import { Icon } from '@/components/icon';
 import { Button, Card, Header, ProgressBar, Screen, SectionLabel, tap } from '@/components/ui';
-import { CHALLENGE_COVERS } from '@/data/covers';
 import { JOURNEY_CATALOG } from '@/data/challenges';
 import { diffDays, formatWeekdayShort } from '@/lib/dates';
 import { parseTask } from '@/lib/parse-task';
@@ -178,7 +177,7 @@ export default function Juntos() {
         return (
           <Link key={r.id} href={{ pathname: '/desafio/[id]', params: { id: j.id, run: r.id } }} asChild>
             <Pressable style={styles.challenge} accessibilityRole="link">
-              <Image source={CHALLENGE_COVERS[j.id]} style={{ width: 56, height: 56, borderRadius: 14 }} />
+              <ChallengeBadge journey={j} size={56} done={r.completedDays.length} />
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={type.label}>
                   Desafio a dois · dia {Math.max(1, diffDays(r.startDate, today) + 1)} de {j.durationDays}

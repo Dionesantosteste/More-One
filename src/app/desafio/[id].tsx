@@ -1,12 +1,13 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChallengeBadge } from '@/components/challenge-badge';
 import { Icon } from '@/components/icon';
 import { Button, Card, SectionLabel, tap } from '@/components/ui';
-import { CHALLENGE_COVERS, PRO_CHALLENGES, stepsFor } from '@/data/covers';
+import { PRO_CHALLENGES, stepsFor } from '@/data/covers';
+import { badgeFor } from '@/lib/badge';
 import { JOURNEY_CATALOG, JOURNEY_CATEGORY_LABEL } from '@/data/challenges';
 import { addDays, diffDays, formatShort } from '@/lib/dates';
 import { useApp } from '@/state/app';
@@ -64,7 +65,13 @@ export default function DesafioDetalhe() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
       <View>
-        <Image source={CHALLENGE_COVERS[journey.id]} style={{ width: '100%', height: 280 }} contentFit="cover" accessibilityLabel={`Ilustração do desafio ${journey.title}`} />
+        <View
+          style={{ height: 280, backgroundColor: badgeFor(journey).tone.soft, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top / 2 }}
+          accessible
+          accessibilityLabel={run ? `Medalha do desafio: ${run.completedDays.length} de ${journey.durationDays} dias concluídos` : `Medalha do desafio ${journey.title}`}
+        >
+          <ChallengeBadge journey={journey} size={168} done={run?.completedDays.length} />
+        </View>
         <Pressable onPress={() => router.back()} style={[styles.back, { top: insets.top + 8 }]} accessibilityRole="button" accessibilityLabel="Voltar">
           <Icon name="chevron-left" size={22} />
         </Pressable>
