@@ -48,6 +48,7 @@
         "expo-camera",
         {
           "cameraPermission": "O One More usa a câmera para ler o QR de convite do casal.",
+          "microphonePermission": "O One More usa o microfone para você criar tarefas e metas falando com o assistente.",
           "recordAudioAndroid": false
         }
       ],
@@ -61,7 +62,15 @@
       ],
       "expo-sharing",
       "expo-font",
-      "./plugins/with-strip-push-entitlement.js"
+      "./plugins/with-strip-push-entitlement.js",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O One More usa o microfone para você criar tarefas e metas falando com o assistente.",
+          "speechRecognitionPermission": "O One More transforma sua fala em texto para o assistente entender o que você quer criar.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

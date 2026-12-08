@@ -5,6 +5,7 @@ import { ActionSheetIOS, Alert, Platform, Pressable, StyleSheet, Text, View } fr
 import { Icon } from '@/components/icon';
 import { Ring } from '@/components/ring';
 import { Card, Empty, Header, SectionLabel, Screen, tap } from '@/components/ui';
+import { VoiceFab } from '@/components/voice-fab';
 import { JOURNEY_CATALOG } from '@/data/challenges';
 import { addDays, diffDays, formatLong, formatShort } from '@/lib/dates';
 import { chapterRangeLabel, readingOffsetFor } from '@/lib/planner';
@@ -222,9 +223,7 @@ export default function Hoje() {
         </View>
       </Screen>
 
-      <Pressable onPress={() => router.push('/assistente')} style={styles.fab} accessibilityRole="button" accessibilityLabel="Criar com o assistente">
-        <Icon name="plus" size={26} color={colors.lime} strokeWidth={2.6} />
-      </Pressable>
+      <VoiceFab />
     </View>
   );
 }
@@ -260,8 +259,4 @@ const styles = StyleSheet.create({
   partnerDotText: { fontFamily: fonts.bold, fontSize: 12, color: colors.coralInk },
   newTask: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, minHeight: 48 },
   newTaskText: { fontFamily: fonts.body, fontSize: 15, color: colors.mutedStrong },
-  fab: {
-    position: 'absolute', right: 20, bottom: 20, width: 60, height: 60, borderRadius: 20, backgroundColor: colors.ink,
-    alignItems: 'center', justifyContent: 'center', shadowColor: colors.ink, shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 6,
-  },
 });

@@ -8,6 +8,7 @@ import { Chip, tap } from '@/components/ui';
 import { PRO_CHALLENGES } from '@/data/covers';
 import { greeting, localTurn, type EngineContext, type LocalState, type Turn } from '@/lib/assistant/local';
 import { AssistantLimitError, REMOTE_ASSISTANT, remoteTurn, type RemoteMessage } from '@/lib/assistant/remote';
+import { useVoice } from '@/lib/voice';
 import { useApp } from '@/state/app';
 import { colors, fonts } from '@/theme';
 import type { Draft } from '@/types';
@@ -22,7 +23,7 @@ type NewItem = Item extends infer T ? (T extends Item ? Omit<T, 'id'> : never) :
 const KIND_LABEL: Record<Draft['type'], string> = { goal: 'Meta + hábito', habit: 'Hábito', challenge: 'Desafio', task: 'Tarefa' };
 
 export default function Assistente() {
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const { mode, say } = useLocalSearchParams<{ mode?: string; say?: string }>();
   const insets = useSafeAreaInsets();
   const app = useApp();
   const hello = greeting(mode, app.partnerName);
@@ -181,6 +182,25 @@ export default function Assistente() {
     setOptions(h.options);
   };
 
+  const voice = useVoice((text) => void send(text));
+  const sentSay = useRef(false);
+
+  // Fala gravada segurando o + na tela Hoje: já chega como a primeira mensagem.
+  useEffect(() => {
+    if (!say || sentSay.current) return;
+    sentSay.current = true;
+    void send(say);
+  });
+
+  const onMic = async () => {
+    if (voice.listening) return voice.stop();
+    tap('medium');
+    const r = await voice.start();
+    if (r === 'asked') await voice.start();
+  };
+
+  const showMic = voice.supported && !input.trim();
+
   type ChipAction = 'create' | 'adjust' | 'go' | 'reset' | 'send';
   const chips: { label: string; action: ChipAction; primary?: boolean }[] = typing
     ? []
@@ -272,21 +292,35 @@ export default function Assistente() {
             ))}
           </ScrollView>
         ) : null}
+        {voice.error ? <Text style={styles.voiceError}>{voice.error}</Text> : null}
         <View style={styles.inputRow}>
           <TextInput
-            value={input}
+            value={voice.listening ? voice.transcript : input}
             onChangeText={setInput}
             onSubmitEditing={() => void send(input)}
-            placeholder={mode === 'task' ? 'Ex.: dentista amanhã 15h' : 'Ex.: quero ler a Bíblia este ano'}
-            placeholderTextColor={colors.muted}
+            editable={!voice.listening}
+            placeholder={voice.listening ? 'Ouvindo… fale o que quer criar' : mode === 'task' ? 'Ex.: dentista amanhã 15h' : 'Ex.: quero ler a Bíblia este ano'}
+            placeholderTextColor={voice.listening ? colors.ink : colors.muted}
             returnKeyType="send"
-            style={styles.input}
+            style={[styles.input, voice.listening && styles.inputListening]}
             accessibilityLabel="Mensagem para o assistente"
-            accessibilityHint="Use o microfone do teclado para ditar"
           />
-          <Pressable onPress={() => void send(input)} style={styles.send} accessibilityRole="button" accessibilityLabel="Enviar">
-            <Icon name="send" size={20} color={colors.lime} strokeWidth={2.4} />
-          </Pressable>
+          {showMic ? (
+            <Pressable
+              onPress={() => void onMic()}
+              disabled={typing}
+              style={[styles.send, voice.listening && styles.micOn]}
+              accessibilityRole="button"
+              accessibilityLabel={voice.listening ? 'Parar e enviar' : 'Falar'}
+              accessibilityHint={voice.listening ? undefined : 'Grave o que você quer criar. Toque de novo para enviar.'}
+            >
+              <Icon name="mic" size={20} color={voice.listening ? colors.ink : colors.lime} strokeWidth={2.4} />
+            </Pressable>
+          ) : (
+            <Pressable onPress={() => void send(input)} style={styles.send} accessibilityRole="button" accessibilityLabel="Enviar">
+              <Icon name="send" size={20} color={colors.lime} strokeWidth={2.4} />
+            </Pressable>
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -317,5 +351,8 @@ const styles = StyleSheet.create({
   composer: { paddingTop: 10, paddingHorizontal: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface, gap: 10 },
   inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   input: { flex: 1, minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.bg, paddingHorizontal: 16, fontFamily: fonts.body, fontSize: 15, color: colors.ink },
+  inputListening: { borderColor: colors.ink, backgroundColor: colors.limeSoft },
+  micOn: { backgroundColor: colors.lime },
+  voiceError: { fontFamily: fonts.body, fontSize: 13, color: colors.danger, paddingHorizontal: 4 },
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });
