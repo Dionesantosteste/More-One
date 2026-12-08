@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { Card, Empty, Header, Screen, tap } from '@/components/ui';
 import { VoiceFab } from '@/components/voice-fab';
 import { JOURNEY_CATALOG } from '@/data/challenges';
-import { clockOf, groupAgenda, nowIndex, type AgendaEntry, type AgendaKind, type PeriodKey } from '@/lib/agenda';
+import { clockOf, groupAgenda, nowIndex, type AgendaEntry, type AgendaKind } from '@/lib/agenda';
 import { addDays, diffDays, formatLong, formatShort, isTime, startOfWeek, weekdayOf, weekdayShort } from '@/lib/dates';
 import { chapterRangeLabel, readingOffsetFor } from '@/lib/planner';
 import { describeSchedule } from '@/lib/schedule';
@@ -20,15 +20,14 @@ type Item =
   | { type: 'task'; task: Task; shared: boolean }
   | { type: 'challenge'; run: ChallengeRun; journey: Journey; day: number; title: string };
 
-const KINDS: { kind: AgendaKind; label: string; dot: string; bg: string; fg: string }[] = [
-  { kind: 'habit', label: 'Hábito', dot: colors.lime, bg: colors.limeSoft, fg: colors.limeInk },
-  { kind: 'challenge', label: 'Desafio', dot: colors.coral, bg: colors.coralSoft, fg: colors.coralInk },
-  { kind: 'task', label: 'Tarefa', dot: colors.indigo, bg: colors.indigoSoft, fg: colors.indigoStrong },
+/** Cor e ícone de cada tipo: limão = hábito, coral = desafio, índigo = tarefa. `bar` é a cor sobre fundo escuro. */
+const KINDS: { kind: AgendaKind; label: string; icon: IconName; dot: string; bar: string; bg: string; fg: string }[] = [
+  { kind: 'habit', label: 'Hábito', icon: 'repeat', dot: colors.lime, bar: colors.lime, bg: colors.limeSoft, fg: colors.limeInk },
+  { kind: 'challenge', label: 'Desafio', icon: 'bolt', dot: colors.coral, bar: colors.coral, bg: colors.coralSoft, fg: colors.coralInk },
+  { kind: 'task', label: 'Tarefa', icon: 'list', dot: colors.indigo, bar: colors.indigoLight, bg: colors.indigoSoft, fg: colors.indigoStrong },
 ];
 const KIND = Object.fromEntries(KINDS.map((k) => [k.kind, k])) as Record<AgendaKind, (typeof KINDS)[number]>;
 const PLURAL: Record<AgendaKind, string> = { habit: 'Hábitos', challenge: 'Desafios', task: 'Tarefas' };
-
-const PERIOD_ICON: Record<PeriodKey, IconName> = { late: 'alert', anytime: 'repeat', morning: 'sunrise', afternoon: 'sun', evening: 'moon' };
 
 /** Hora atual (HH:mm), atualizada a cada minuto. */
 function useClock(): string {
@@ -228,9 +227,10 @@ export default function Hoje() {
     }
 
     const card = (
-      <View style={[styles.card, cardStyle, e.done && { opacity: 0.6 }]}>
+      <View style={[styles.card, { borderLeftColor: e.late ? colors.danger : k.dot }, cardStyle, e.done && it.type === 'habit' && styles.habitDone]}>
         <View style={{ flex: 1, gap: 4 }}>
           <View style={[styles.tag, { backgroundColor: e.late ? colors.surface : k.bg }]}>
+            <Icon name={k.icon} size={12} color={e.late ? colors.danger : k.fg} strokeWidth={2.4} />
             <Text style={[styles.tagText, { color: e.late ? colors.danger : k.fg }]}>{k.label}</Text>
           </View>
           {body}
@@ -317,25 +317,26 @@ export default function Hoje() {
         ) : (
           <View style={styles.progress}>
             <View style={styles.progressHead}>
-              <Text style={type.bodyStrong}>
+              <Text style={styles.progressTitle}>
                 {doneCount === entries.length ? 'Dia completo!' : `${doneCount} de ${entries.length} feitos`}
               </Text>
               {status.due > 0 ? (
-                <Text style={type.small}>
+                <Text style={styles.progressSub}>
                   {status.complete ? `Sequência garantida: ${currentStreak} ${currentStreak === 1 ? 'dia' : 'dias'}` : `${left} ${left === 1 ? 'hábito' : 'hábitos'} pela sequência`}
                 </Text>
               ) : null}
             </View>
             <View style={styles.segments} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {segments.map((e) => (
-                <View key={e.key} style={[styles.segment, { backgroundColor: e.done ? KIND[e.kind].dot : colors.lineSoft }]} />
+                <View key={e.key} style={[styles.segment, { backgroundColor: e.done ? KIND[e.kind].bar : colors.inkLine }]} />
               ))}
             </View>
             <View style={styles.filters}>
-              {KINDS.map(({ kind, dot }) => {
+              {KINDS.map(({ kind, icon, bar }) => {
                 const all = entries.filter((e) => e.kind === kind);
                 if (!all.length) return null;
                 const off = hidden.has(kind);
+                const done = all.filter((e) => e.done).length;
                 return (
                   <Pressable
                     key={kind}
@@ -345,10 +346,17 @@ export default function Hoje() {
                     accessibilityLabel={`Mostrar ${PLURAL[kind].toLowerCase()}`}
                     style={[styles.filter, off && { opacity: 0.45 }]}
                   >
-                    <View style={[styles.filterDot, { backgroundColor: dot }]} />
-                    <Text style={styles.filterText}>
-                      {PLURAL[kind]} {all.filter((e) => e.done).length}/{all.length}
+                    <View style={styles.filterHead}>
+                      <Icon name={icon} size={13} color={bar} strokeWidth={2.4} />
+                      <Text style={styles.filterLabel}>{PLURAL[kind]}</Text>
+                    </View>
+                    <Text style={styles.filterNum}>
+                      {done}
+                      <Text style={styles.filterTotal}>/{all.length}</Text>
                     </Text>
+                    <View style={styles.miniBar}>
+                      <View style={{ width: `${(done / all.length) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: bar }} />
+                    </View>
                   </Pressable>
                 );
               })}
@@ -369,7 +377,6 @@ export default function Hoje() {
           return (
             <View key={s.key}>
               <View style={styles.periodHead}>
-                <Icon name={PERIOD_ICON[s.key]} size={15} color={late ? colors.danger : colors.muted} strokeWidth={2.2} />
                 <Text style={[type.label, { fontSize: 12 }, late && { color: colors.danger }]} accessibilityRole="header">
                   {s.title}
                 </Text>
@@ -430,14 +437,19 @@ const styles = StyleSheet.create({
   dayNum: { fontFamily: fonts.display, fontSize: 17, color: colors.ink },
   dayDot: { width: 6, height: 6, borderRadius: 3 },
 
-  progress: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 16, gap: 12 },
+  progress: { backgroundColor: colors.ink, borderRadius: 24, padding: 18, gap: 14 },
+  progressTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.onDark },
+  progressSub: { fontFamily: fonts.body, fontSize: 13, color: colors.mutedOnDark },
   progressHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   segments: { flexDirection: 'row', gap: 3, height: 10 },
   segment: { flex: 1, borderRadius: 3 },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  filter: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 11, borderRadius: 17, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
-  filterDot: { width: 9, height: 9, borderRadius: 5 },
-  filterText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
+  filters: { flexDirection: 'row', gap: 8 },
+  filter: { flex: 1, backgroundColor: colors.inkSoft, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, gap: 6 },
+  filterHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  filterLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.mutedOnDark },
+  filterNum: { fontFamily: fonts.display, fontSize: 20, color: colors.onDark },
+  filterTotal: { fontFamily: fonts.display, fontSize: 14, color: colors.mutedOnDark },
+  miniBar: { height: 6, borderRadius: 3, backgroundColor: colors.inkLine, overflow: 'hidden' },
   shareBtn: { alignSelf: 'flex-start', minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.lime, justifyContent: 'center' },
   shareText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
 
@@ -447,10 +459,11 @@ const styles = StyleSheet.create({
   rail: { width: RAIL_W, alignItems: 'center' },
   railLine: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: colors.line },
   railDot: { marginTop: 19, width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, borderColor: colors.bg },
-  card: { marginVertical: 4, marginLeft: 6, borderRadius: 16, paddingVertical: 11, paddingLeft: 12, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  lateCard: { backgroundColor: colors.coralSoft, borderColor: colors.partnerSoft },
-  challengeCard: { backgroundColor: colors.coralSoft, borderColor: colors.partnerSoft },
-  tag: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+  card: { marginVertical: 4, marginLeft: 6, borderRadius: 16, borderLeftWidth: 5, paddingVertical: 11, paddingLeft: 12, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  habitDone: { backgroundColor: colors.limeFaint },
+  lateCard: { backgroundColor: colors.coralSoft, borderColor: colors.partnerSoft, borderLeftColor: colors.danger },
+  challengeCard: { backgroundColor: colors.coralSoft, borderColor: colors.coralSoft, borderLeftColor: colors.coral },
+  tag: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
   tagText: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase' },
   itemTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   doneText: { color: colors.muted, textDecorationLine: 'line-through' },
