@@ -1,8 +1,225 @@
 rules_version = '2';
 
-// One More 2.0 — coleções om2_* (os dados da 1.x não são lidos nem escritos).
+// Regras da 1.x (coleções antigas, ainda usadas por quem não atualizou) + One More 2.0 (om2_*).
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Documento da conta (schema v2) — e ainda o blob legado das telas antigas.
+    //
+    // ATENÇÃO: `plan` e `planSource` continuam graváveis pelo cliente. A compra
+    // é validada pela loja e pelo RevenueCat, mas este documento é só o espelho
+    // local — um cliente adulterado consegue se declarar Pro. Em produção o
+    // caminho é o webhook do RevenueCat gravar o plano por Cloud Function
+    // (Admin SDK) e estas regras negarem `plan`/`planSource`/`planUpdatedAt`
+    // vindos do app, algo como:
+    //   allow update: if ... && !request.resource.data.diff(resource.data)
+    //     .affectedKeys().hasAny(['plan', 'planSource', 'planUpdatedAt']);
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Coleções do domínio v2: todo documento carrega o `uid` do dono.
+    function ownsExisting() {
+      return isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    function ownsIncoming() {
+      return isSignedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Create válido: dono correto e `createdAt` presente.
+    function validCreate() {
+      return ownsIncoming() && request.resource.data.createdAt is string;
+    }
+
+    // Update válido: o dono não muda e `createdAt` é imutável. Sem isso, um
+    // cliente comprometido poderia transferir o documento para outra conta.
+    function validUpdate() {
+      return ownsExisting()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /goals/{docId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validCreate();
+      allow update: if validUpdate();
+    }
+
+    match /systems/{docId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validCreate();
+      allow update: if validUpdate();
+    }
+
+    match /habits/{docId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validCreate();
+      allow update: if validUpdate();
+    }
+
+    match /habitLogs/{docId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validCreate();
+      allow update: if validUpdate();
+    }
+
+    match /tasks/{docId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validCreate();
+      allow update: if validUpdate();
+    }
+
+    // Jornadas pessoais (catálogo local + runs no Firestore).
+    match /journeyRuns/{docId} {
+      allow read, delete: if ownsExisting();
+      allow create: if validCreate();
+      allow update: if validUpdate();
+    }
+
+    // ------------------------------------------------------------------
+    // PROGRAMAS — metas compartilhadas por código de convite
+    // ------------------------------------------------------------------
+
+    function programOwnerUid(programId) {
+      return get(/databases/$(database)/documents/programs/$(programId)).data.uid;
+    }
+
+    // Quem entra num programa precisa somar 1 no contador de membros — e nada
+    // mais. Limitar ao +1 evita que alguém invente um número de participantes.
+    function incrementsMemberCountOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+        && request.resource.data.memberCount == resource.data.memberCount + 1;
+    }
+
+    match /programs/{programId} {
+      // Leitura liberada para quem está logado: é assim que funcionam a busca
+      // por `inviteCode` e a vitrine (`published == true`). O código é o segredo
+      // dos programas privados, e o documento não guarda dado sensível.
+      allow read: if isSignedIn();
+      allow create: if validCreate();
+      allow delete: if ownsExisting();
+      // Dono edita o molde e os campos da vitrine (`published`, `publishedAt`,
+      // `publisherName`, `category`) — `validUpdate()` já exige ser o dono.
+      // Quem entra, pelo convite ou pela vitrine, só empurra o contador.
+      allow update: if validUpdate() || (isSignedIn() && incrementsMemberCountOnly());
+    }
+
+    match /programMembers/{memberId} {
+      // A própria pessoa vê sua participação; o criador vê a do grupo inteiro
+      // (é o que alimenta o painel de progresso).
+      allow read: if ownsExisting()
+        || (isSignedIn() && programOwnerUid(resource.data.programId) == request.auth.uid);
+      // Vale tanto para entrada por convite quanto pela vitrine: em ambos os
+      // casos a pessoa só cria a participação dela mesma.
+      allow create: if validCreate() && request.resource.data.programId is string;
+      // Cada um atualiza o espelho do próprio progresso. O criador não escreve
+      // aqui: o programa não pode mexer no progresso de ninguém.
+      allow update: if validUpdate() && request.resource.data.programId == resource.data.programId;
+      allow delete: if ownsExisting();
+    }
+
+    // ------------------------------------------------------------------
+    // CASAL — pairing 1:1 + convites de tarefa (aceite → task pessoal)
+    // ------------------------------------------------------------------
+
+    function coupleDoc(coupleId) {
+      return get(/databases/$(database)/documents/couples/$(coupleId)).data;
+    }
+
+    function isCoupleMember() {
+      return isSignedIn() && request.auth.uid in resource.data.memberUids;
+    }
+
+    // Segundo membro entra: pending → active, exatamente 2 uids, sem alterar
+    // createdBy/inviteCode/createdAt.
+    function isJoiningCouple() {
+      return isSignedIn()
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'active'
+        && request.resource.data.memberUids.size() == 2
+        && request.auth.uid in request.resource.data.memberUids
+        && !(request.auth.uid in resource.data.memberUids)
+        && resource.data.createdBy in request.resource.data.memberUids
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.inviteCode == resource.data.inviteCode
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // Só status (+ endedAt). Evita comparar listas memberUids (frágil no rules).
+    function isEndingCouple() {
+      return isCoupleMember()
+        && (resource.data.status == 'pending' || resource.data.status == 'active')
+        && request.resource.data.status == 'ended'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt']);
+    }
+
+    match /couples/{coupleId} {
+      // Leitura autenticada: busca por inviteCode (o código é o segredo).
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.status == 'pending'
+        && request.resource.data.memberUids.size() == 1
+        && request.resource.data.createdAt is string
+        && request.resource.data.inviteCode is string;
+      allow update: if isJoiningCouple() || isEndingCouple();
+      allow delete: if false;
+    }
+
+    function inviteImmutableCore() {
+      return request.resource.data.coupleId == resource.data.coupleId
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.toUid == resource.data.toUid
+        && request.resource.data.title == resource.data.title
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /taskInvites/{inviteId} {
+      allow read: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is string
+        && request.resource.data.title is string
+        && request.resource.data.date is string
+        && coupleDoc(request.resource.data.coupleId).status == 'active'
+        && request.auth.uid in coupleDoc(request.resource.data.coupleId).memberUids
+        && request.resource.data.toUid in coupleDoc(request.resource.data.coupleId).memberUids
+        && request.resource.data.toUid != request.auth.uid;
+
+      // Receptor aceita/recusa; remetente (ou membro) cancela pending.
+      allow update: if isSignedIn()
+        && resource.data.status == 'pending'
+        && inviteImmutableCore()
+        && (
+          (resource.data.toUid == request.auth.uid
+            && request.resource.data.status in ['accepted', 'declined'])
+          || (resource.data.fromUid == request.auth.uid
+            && request.resource.data.status == 'cancelled')
+          || (request.auth.uid in coupleDoc(resource.data.coupleId).memberUids
+            && request.resource.data.status == 'cancelled')
+        );
+
+      allow delete: if false;
+    }
+
+    // Nada além do que está acima tem regra de acesso — Firestore nega por
+    // padrão, então não existe catch-all aqui (um `allow ... if false` seria
+    // apenas decorativo: as regras se somam com OR, nunca sobrescrevem).
+
+    // ───────────── One More 2.0 (coleções om2_*) ─────────────
+
     function signedIn() {
       return request.auth != null;
     }

@@ -44,7 +44,13 @@ function withIds<T>(snap: { docs: { id: string; data: () => unknown }[] }): T[] 
 export type LimitReason = 'habits' | 'goals' | 'challenge' | 'assistant';
 
 interface AppState {
+  /** Fontes/autenticação prontos para desenhar a primeira tela. */
+  authReady: boolean;
+  /** Perfil do usuário logado já carregou (ou não há usuário). */
   ready: boolean;
+  /** Erro ao ler os dados no Firebase (ex.: regras sem permissão). */
+  dataError: { uid: string; message: string } | null;
+  retryData: () => void;
   user: User | null;
   profile: UserProfile | null;
   isPro: boolean;
@@ -110,6 +116,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [entitled, setEntitled] = useState(false);
   const [proOverride, setProOverride] = useState(process.env.EXPO_PUBLIC_FORCE_PRO === '1');
   const [today, setToday] = useState(todayKey());
+  const [dataError, setDataError] = useState<{ uid: string; message: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   // Vira o dia sem reabrir o app.
   useEffect(() => {
@@ -148,16 +156,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     const uid = user.uid;
     const since = addDays(todayKey(), -400);
+    const fail = (e: { code?: string; message: string }) => {
+      console.warn('[firestore]', e.code, e.message);
+      setDataError({
+        uid,
+        message: e.code === 'permission-denied' ? 'O servidor recusou o acesso aos seus dados (permissão).' : 'Não foi possível carregar seus dados agora.',
+      });
+    };
     const offs = [
-      onSnapshot(userDoc(uid), (s) => setProfileSnap({ uid, data: s.exists() ? (s.data() as UserProfile) : null })),
-      onSnapshot(sub(uid, 'habits'), (s) => setHabits(withIds<Habit>(s).filter((h) => !h.archived).sort((a, b) => a.createdAt.localeCompare(b.createdAt)))),
-      onSnapshot(sub(uid, 'goals'), (s) => setGoals(withIds<Goal>(s).filter((g) => g.status !== 'archived'))),
-      onSnapshot(sub(uid, 'tasks'), (s) => setTasks(withIds<Task>(s))),
-      onSnapshot(sub(uid, 'runs'), (s) => setRuns(withIds<ChallengeRun>(s))),
-      onSnapshot(query(sub(uid, 'logs'), where('date', '>=', since)), (s) => setLogs(withIds<HabitLog>(s))),
+      onSnapshot(
+        userDoc(uid),
+        (s) => {
+          setDataError(null);
+          setProfileSnap({ uid, data: s.exists() ? (s.data() as UserProfile) : null });
+        },
+        fail,
+      ),
+      onSnapshot(sub(uid, 'habits'), (s) => setHabits(withIds<Habit>(s).filter((h) => !h.archived).sort((a, b) => a.createdAt.localeCompare(b.createdAt))), fail),
+      onSnapshot(sub(uid, 'goals'), (s) => setGoals(withIds<Goal>(s).filter((g) => g.status !== 'archived')), fail),
+      onSnapshot(sub(uid, 'tasks'), (s) => setTasks(withIds<Task>(s)), fail),
+      onSnapshot(sub(uid, 'runs'), (s) => setRuns(withIds<ChallengeRun>(s)), fail),
+      onSnapshot(query(sub(uid, 'logs'), where('date', '>=', since)), (s) => setLogs(withIds<HabitLog>(s)), fail),
     ];
     return () => offs.forEach((o) => o());
-  }, [user]);
+  }, [user, attempt]);
 
   const profileReady = !user || profileSnap?.uid === user.uid;
   const profile = user && profileSnap?.uid === user.uid ? profileSnap.data : null;
@@ -538,7 +560,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      authReady,
       ready: authReady && profileReady,
+      dataError: user && dataError?.uid === user.uid ? dataError : null,
+      retryData: () => {
+        setDataError(null);
+        setAttempt((n) => n + 1);
+      },
       user,
       profile,
       isPro,
@@ -577,7 +605,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteAllData,
     }),
     [
-      authReady, profileReady, user, profile, isPro, today, habits, goals, tasks, runs, logs, logIndex, couple, coupleGoals, coupleTasks,
+      authReady, profileReady, dataError, user, profile, isPro, today, habits, goals, tasks, runs, logs, logIndex, couple, coupleGoals, coupleTasks,
       partnerUid, partnerName, saveProfile, canCreate, createHabit, updateHabit, archiveHabit, toggleCheckIn, applyDraft, updateGoal,
       archiveGoal, createTask, toggleTask, deleteTask, startChallenge, toggleChallengeStep, abandonChallenge, createInvite, joinCouple,
       leaveCouple, sendNudge, deleteAllData,
