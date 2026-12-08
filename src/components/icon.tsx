@@ -5,7 +5,7 @@ import { colors } from '@/theme';
 export type IconName =
   | 'sun' | 'flag' | 'bolt' | 'people' | 'chart' | 'plus' | 'check' | 'chevron-right' | 'chevron-left'
   | 'close' | 'flame' | 'alarm' | 'lock' | 'send' | 'mic' | 'refresh' | 'user' | 'trash' | 'qr' | 'share' | 'camera' | 'sparkle'
-  | 'eye' | 'eye-off' | 'mail' | 'moon' | 'sunrise';
+  | 'eye' | 'eye-off' | 'mail' | 'moon' | 'sunrise' | 'alert' | 'list' | 'repeat';
 
 interface Props {
   name: IconName;
@@ -103,6 +103,9 @@ export function Icon({ name, size = 24, color = colors.ink, fill = 'none', strok
       )}
       {name === 'moon' && <Path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" {...p} fill={fill} />}
       {name === 'sunrise' && <Path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18" {...p} />}
+      {name === 'alert' && <Path d="M12 9v4M12 16.5v.5M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z" {...p} />}
+      {name === 'list' && <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" {...p} />}
+      {name === 'repeat' && <Path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" {...p} />}
       {name === 'mail' && (
         <>
           <Rect x={3} y={5} width={18} height={14} rx={3} {...p} />

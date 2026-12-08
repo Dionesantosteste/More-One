@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One More — Tela Hoje · 3 opções</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F4F1;--surface:#FFFFFF;--ink:#15171A;--inkSoft:#1F2227;--inkLine:#2C3036;--muted:#5F6368;--mutedStrong:#4A4E54;--mutedOnDark:#B9BCC2;
+  --line:#E4E4DF;--lineSoft:#EFEFEA;--onDark:#F4F4F1;--lime:#C8F04A;--limeSoft:#E9F9B8;--limeInk:#2F3A0C;
+  --indigo:#3F43D6;--indigoStrong:#2B2FB0;--indigoSoft:#E3E4FB;--coral:#E8613C;--coralSoft:#FDE3D9;--coralInk:#7A2A12;
+  --partner:#F7A88B;--partnerSoft:#FBD5C8;--danger:#C2381B;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#E6E6E1;color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.page{max-width:1320px;margin:0 auto;padding:40px 24px 64px}
+.page>h1{font-family:'Space Grotesk',sans-serif;font-size:34px;letter-spacing:-.02em;margin:0 0 6px}
+.page>p{margin:0 0 32px;color:var(--mutedStrong);font-size:15px;max-width:720px;line-height:1.5}
+.options{display:flex;gap:36px;flex-wrap:wrap;justify-content:center}
+.opt{display:flex;flex-direction:column;gap:14px;width:390px}
+.opt-head{display:flex;gap:10px;align-items:baseline}
+.opt-head b{font-family:'Space Grotesk',sans-serif;font-size:13px;background:var(--ink);color:var(--lime);border-radius:8px;padding:3px 8px}
+.opt-head h2{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0;letter-spacing:-.01em}
+.opt-desc{font-size:14px;color:var(--mutedStrong);line-height:1.5;margin:0;min-height:63px}
+.phone{width:390px;height:844px;border-radius:44px;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 10px #15171A,0 30px 60px rgba(0,0,0,.22)}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:58px 20px 120px;display:flex;flex-direction:column;gap:18px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll>*{flex-shrink:0}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:8px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);width:64px}
+.tab.on{color:var(--ink)}
+.fab{position:absolute;right:20px;bottom:100px;width:60px;height:60px;border-radius:30px;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(21,23,26,.3)}
+.pros{font-size:13px;color:var(--mutedStrong);line-height:1.55;margin:4px 0 0;padding-left:18px}
+
+/* compartilhado */
+.hdr{display:flex;justify-content:space-between;align-items:flex-end}
+.kicker{font-size:14px;color:var(--muted);font-weight:500}
+.title{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;margin:2px 0 0}
+.pill{height:40px;padding:0 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.avatar{width:40px;height:40px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.small{font-size:13px;color:var(--muted);line-height:1.35}
+.strong{font-weight:600;font-size:16px}
+.disp{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.row{display:flex;align-items:center}
+.late{color:var(--danger);font-weight:600}
+.done-text{color:var(--muted);text-decoration:line-through}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+.ptn{width:26px;height:26px;border-radius:13px;background:var(--partnerSoft);color:var(--coralInk);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.timechip{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13px;color:var(--indigo);background:var(--indigoSoft);border-radius:8px;padding:4px 8px;flex-shrink:0}
+.bar{height:6px;border-radius:3px;background:var(--inkLine);overflow:hidden;flex:1}
+.bar>i{display:block;height:100%;border-radius:3px;transition:width .3s}
+
+/* A — seções coloridas */
+.a-sum{background:var(--ink);color:var(--onDark);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.a-sum h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:21px}
+.a-sum p{margin:0;font-size:14px;color:var(--mutedOnDark);line-height:1.4}
+.a-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.a-mini>div{background:var(--inkSoft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.a-mini span{font-size:12px;color:var(--mutedOnDark);font-weight:600}
+.a-mini b{font-family:'Space Grotesk',sans-serif;font-size:20px}
+.a-sec{display:flex;flex-direction:column;gap:10px}
+.a-sechead{display:flex;align-items:center;gap:12px}
+.a-chip{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.a-sechead h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:19px}
+.a-count{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;border-radius:10px;padding:5px 10px}
+.a-habit{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lime);border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px}
+.a-habit.is-done{background:#FAFDEF}
+.a-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.plus1{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;flex-shrink:0;border:1.5px solid var(--ink);background:var(--surface);transition:transform .12s}
+.plus1:active{transform:scale(.94)}
+.plus1.on{background:var(--lime);border-color:var(--lime)}
+.a-chal{background:var(--coralSoft);border-radius:18px;padding:14px;display:flex;align-items:center;gap:14px}
+.a-chal .badge{width:52px;height:52px;border-radius:14px;background:var(--coral);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.a-tasks{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--indigo);border-radius:18px;overflow:hidden}
+.a-task{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--lineSoft);min-height:52px;width:100%;text-align:left}
+.rbox{width:24px;height:24px;border-radius:12px;border:2px solid var(--indigo);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rbox.on{background:var(--indigo)}
+.a-new{display:flex;align-items:center;gap:10px;padding:14px;color:var(--mutedStrong);font-size:15px}
+
+/* B — agenda */
+.b-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.b-day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 9px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.b-day span{font-size:11px;color:var(--muted);font-weight:600}
+.b-day b{font-family:'Space Grotesk',sans-serif;font-size:17px}
+.b-day i{width:6px;height:6px;border-radius:3px;background:var(--line)}
+.b-day.today{background:var(--ink);border-color:var(--ink);color:var(--onDark)}
+.b-day.today span{color:var(--mutedOnDark)}
+.b-prog{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.b-seg{display:flex;gap:3px;height:10px}
+.b-seg i{flex:1;border-radius:3px}
+.b-legend{display:flex;gap:6px;flex-wrap:wrap}
+.b-filter{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:6px 11px;border:1px solid var(--line);background:var(--surface)}
+.b-filter.off{opacity:.45}
+.b-filter i{width:9px;height:9px;border-radius:5px}
+.b-period{display:flex;flex-direction:column;gap:0}
+.b-ph{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.b-item{display:grid;grid-template-columns:44px 18px 1fr;align-items:stretch}
+.b-time{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;padding-top:16px;color:var(--mutedStrong)}
+.b-rail{position:relative;display:flex;justify-content:center}
+.b-rail:before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.b-rail i{position:relative;margin-top:19px;width:12px;height:12px;border-radius:6px;border:2.5px solid var(--bg)}
+.b-card{margin:4px 0 4px 6px;border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line)}
+.b-now{display:grid;grid-template-columns:44px 1fr;align-items:center;margin:4px 0}
+.b-now span{font-size:12px;font-weight:700;color:var(--coral)}
+.b-now i{height:2px;background:var(--coral);position:relative}
+.b-now i:before{content:"";position:absolute;left:3px;top:-4px;width:10px;height:10px;border-radius:5px;background:var(--coral)}
+.sq{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;flex-shrink:0;background:var(--surface)}
+.sq.on{background:var(--lime);border-color:var(--lime)}
+.b-late{background:#FCEDE8;border:1px solid #F5C9BB;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+
+/* C — painel */
+.c-hero{background:linear-gradient(140deg,#3F43D6 0%,#2B2FB0 100%);color:#fff;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
+.c-hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:80px;background:rgba(200,240,74,.16)}
+.c-hero .top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.c-hero .streak{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px}
+.c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}
+.c-stat{border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.1);border:1.5px solid transparent;color:#fff}
+.c-stat.sel{background:#fff;color:var(--ink)}
+.c-stat span{font-size:12px;font-weight:600;opacity:.85;display:flex;align-items:center;gap:5px}
+.c-stat b{font-family:'Space Grotesk',sans-serif;font-size:22px}
+.c-sh{display:flex;align-items:baseline;justify-content:space-between}
+.c-sh h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:20px;display:flex;align-items:center;gap:8px}
+.c-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c-tile{border-radius:20px;padding:14px;min-height:138px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;transition:transform .12s}
+.c-tile:active{transform:scale(.97)}
+.c-tile .tico{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
+.c-tile .tchk{position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:10px;border:1.5px solid rgba(21,23,26,.35);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px}
+.c-tile.is-done{background:var(--ink)!important;color:var(--onDark)}
+.c-tile.is-done .tico{background:var(--inkLine)}
+.c-tile.is-done .tchk{background:var(--lime);border-color:var(--lime)}
+.c-tile.is-done .small{color:var(--mutedOnDark)}
+.c-chal{background:var(--ink);color:var(--onDark);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.c-chal .prog{display:flex;gap:2px;margin-top:8px}
+.c-chal .prog i{flex:1;height:5px;border-radius:2px;background:var(--inkLine)}
+.c-chal .prog i.f{background:var(--coral)}
+.c-tasks{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.c-group{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:12px 16px 4px;color:var(--muted)}
+.c-task{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:52px;width:100%;text-align:left}
+.c-task+.c-task{border-top:1px solid var(--lineSoft)}
+.box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.box.on{background:var(--ink)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Tela Hoje — 3 caminhos</h1>
+  <p>Mesmos dados nas três (4 hábitos, 4 tarefas, 1 desafio ativo). Tudo é clicável: marque hábitos, tarefas e o desafio para ver os contadores mudarem. Cores, fontes e raios vêm do <code>src/theme.ts</code>.</p>
+  <div class="options">
+    <section class="opt">
+      <div class="opt-head"><b>A</b><h2>Seções coloridas</h2></div>
+      <p class="opt-desc">Mantém a estrutura atual, mas cada tipo ganha cor, ícone e contador próprios: <strong>verde-limão = hábitos</strong>, <strong>coral = desafio</strong>, <strong>índigo = tarefas</strong>. O cartão do topo mostra o placar dos três.</p>
+      <div class="phone"><div class="scroll" id="A"></div><div class="fab" data-fab></div><nav class="tabbar" data-tabs></nav></div>
+      <ul class="pros"><li>Menor mudança no código (mesmos componentes, novos estilos).</li><li>Fica claro o que é hábito e o que é tarefa já pela cor da borda.</li></ul>
+    </section>
+    <section class="opt">
+      <div class="opt-head"><b>B</b><h2>Agenda do dia</h2></div>
+      <p class="opt-desc">O dia vira uma linha do tempo (manhã, tarde, noite) com a semana no topo. Cada item tem etiqueta de tipo e forma própria: <strong>hábito = quadrado +1</strong>, <strong>tarefa = círculo</strong>. Uma linha “agora” mostra onde você está.</p>
+      <div class="phone"><div class="scroll" id="B"></div><div class="fab" data-fab></div><nav class="tabbar" data-tabs></nav></div>
+      <ul class="pros"><li>Responde “o que vem agora?” — bom para quem usa horários.</li><li>Filtros por tipo no topo (toque nas bolinhas).</li><li>Exige horário/período nos hábitos (campo novo ou derivado do lembrete).</li></ul>
+    </section>
+    <section class="opt">
+      <div class="opt-head"><b>C</b><h2>Painel com cartões</h2></div>
+      <p class="opt-desc">Topo colorido com o placar que também filtra a tela (Hábitos · Tarefas · Desafio). Hábitos viram <strong>cartões grandes e coloridos</strong> em grade — toque no cartão inteiro para marcar. Tarefas ficam numa lista separada, com as atrasadas em destaque.</p>
+      <div class="phone"><div class="scroll" id="C"></div><div class="fab" data-fab></div><nav class="tabbar" data-tabs></nav></div>
+      <ul class="pros"><li>Mais cor e mais “app de hábito” — visual de vitrine.</li><li>Toque grande facilita marcar rápido.</li><li>Cada hábito ganha uma cor (escolhida na criação).</li></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const P = {
+  check:'M5 12.5l4.5 4.5L19 7', book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13',
+  dumbbell:'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12', drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  flag:'M5 21V4M5 4h11l-2 4 2 4H5', bolt:'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
+  people:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 4 6',
+  chart:'M4 20V10M10 20V4M16 20v-8M22 20H2', plus:'M12 5v14M5 12h14', mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  chev:'M9 6l6 6-6 6', alert:'M12 9v4M12 16.5v.5M12 3l9.5 17H2.5z', list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3', moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  sunrise:'M12 3v4M5 10l1.5 1.5M19 10l-1.5 1.5M3 18h18M7 18a5 5 0 0 1 10 0',
+};
+const FLAME = '<path fill="currentColor" stroke="none" d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.2-.5-2-1-3 2.5 1 5 4 5 7.5A7 7 0 0 1 5 15.5C5 9.5 10 7 12 2z"/>';
+const ic = (n, s = 20, c = 'currentColor', w = 2, fill = 'none') =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:${c};flex-shrink:0">${n === 'flame' ? FLAME : `<path d="${P[n]}"/>`}</svg>`;
+
+const PARTNER = 'Ana';
+const habits = [
+  { id: 'treino', title: 'Treinar', meta: '2/4 nesta semana', icon: 'dumbbell', time: '06:30', period: 'manha', tint: '#E9F9B8', ink: '#2F3A0C' },
+  { id: 'biblia', title: 'Leitura da Bíblia', meta: 'Hoje: João 3–5 · Bíblia em 1 ano', icon: 'book', time: '07:00', period: 'manha', tint: '#E3E4FB', ink: '#2B2FB0' },
+  { id: 'agua', title: 'Beber 2 L de água', meta: 'Todos os dias', icon: 'drop', time: null, period: 'dia', tint: '#DDF0F7', ink: '#1C5A70' },
+  { id: 'gratidao', title: 'Escrever 3 gratidões', meta: 'Todos os dias', icon: 'heart', time: '21:30', period: 'noite', tint: '#FDE3D9', ink: '#7A2A12' },
+];
+const tasks = [
+  { id: 'luz', title: 'Pagar conta de luz', late: '06/12', period: 'late' },
+  { id: 'banco', title: 'Ligar para o banco', time: '10:00', period: 'manha' },
+  { id: 'medico', title: 'Médico', time: '15:30', period: 'tarde' },
+  { id: 'presente', title: 'Comprar presente da mãe', shared: true, period: 'dia' },
+];
+const challenge = { title: 'Disciplina em 30 dias', day: 12, total: 30, today: 'Acorde sem apertar a soneca', period: 'manha' };
+
+const S = { h: new Set(['biblia']), t: new Set(['banco']), c: false, bOff: new Set(), cFilter: 'all' };
+
+const cnt = () => {
+  const h = S.h.size, t = S.t.size, c = S.c ? 1 : 0;
+  return { h, t, c, total: habits.length + tasks.length + 1, done: h + t + c };
+};
+const header = (right) => `<div class="hdr"><div><div class="kicker">Terça, 8 de dezembro</div><h1 class="title">Hoje</h1></div>${right}</div>`;
+const stdRight = () => `<div class="row" style="gap:8px"><div class="pill">${ic('flame', 18, 'var(--coral)')}12</div><div class="avatar">${ic('user', 20)}</div></div>`;
+const shared = (t) => (t.shared ? `<span class="ptn" title="Compartilhada com ${PARTNER}">${PARTNER[0]}</span>` : '');
+
+/* ---------- A ---------- */
+function renderA() {
+  const k = cnt();
+  const left = k.total - k.done;
+  const mini = (label, d, tot, color) =>
+    `<div><span>${label}</span><b>${d}<span style="font-size:14px;color:var(--mutedOnDark)">/${tot}</span></b><div class="bar"><i style="width:${(d / tot) * 100}%;background:${color}"></i></div></div>`;
+  const secHead = (icon, bg, fg, title, sub, d, tot) => `
+    <div class="a-sechead"><span class="a-chip" style="background:${bg}">${ic(icon, 20, fg, 2.2)}</span>
+      <div><h3>${title}</h3><div class="small">${sub}</div></div>
+      <span class="a-count" style="background:${bg};color:${fg}">${d}/${tot}</span></div>`;
+  return `
+  ${header(stdRight())}
+  <div class="a-sum">
+    <div><h3>${left === 0 ? 'Dia completo! 🎉' : `Faltam ${left} itens hoje`}</h3>
+    <p>${S.h.size === habits.length ? 'Hábitos fechados — sequência de 12 dias garantida.' : 'Feche os hábitos para manter a sequência de 12 dias.'}</p></div>
+    <div class="a-mini">${mini('Hábitos', k.h, habits.length, 'var(--lime)')}${mini('Desafio', k.c, 1, 'var(--coral)')}${mini('Tarefas', k.t, tasks.length, '#8D90F0')}</div>
+  </div>
+
+  <div class="a-sec">
+    ${secHead('repeat', 'var(--limeSoft)', 'var(--limeInk)', 'Hábitos', 'Se repetem · contam para a sequência', k.h, habits.length)}
+    ${habits.map((h) => {
+      const on = S.h.has(h.id);
+      return `<div class="a-habit ${on ? 'is-done' : ''}">
+        <span class="a-ico" style="background:var(--limeSoft)">${ic(h.icon, 20, 'var(--limeInk)')}</span>
+        <div style="flex:1;min-width:0"><div class="strong ${on ? 'done-text' : ''}">${h.title}</div><div class="small">${h.meta}</div></div>
+        <button class="plus1 ${on ? 'on' : ''}" data-h="${h.id}" aria-label="Marcar ${h.title}">${on ? ic('check', 24, 'var(--ink)', 2.6) : '+1'}</button>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="a-sec">
+    ${secHead('bolt', 'var(--coralSoft)', 'var(--coralInk)', 'Desafio', 'Uma missão por dia', k.c, 1)}
+    <div class="a-chal">
+      <div class="badge"><span class="disp" style="font-size:18px">${challenge.day}</span><span style="font-size:11px;opacity:.85">de ${challenge.total}</span></div>
+      <div style="flex:1"><div class="small" style="color:var(--coralInk);font-weight:600">${challenge.title}</div><div class="strong ${S.c ? 'done-text' : ''}">${challenge.today}</div></div>
+      <button class="plus1 ${S.c ? 'on' : ''}" data-c aria-label="Concluir missão" style="width:44px;height:44px;border-radius:14px">${S.c ? ic('check', 22, 'var(--ink)', 2.6) : ic('check', 20, 'var(--mutedStrong)', 2)}</button>
+    </div>
+  </div>
+
+  <div class="a-sec">
+    ${secHead('list', 'var(--indigoSoft)', 'var(--indigoStrong)', 'Tarefas', 'Compromissos únicos de hoje', k.t, tasks.length)}
+    <div class="a-tasks">
+      ${tasks.map((t) => {
+        const on = S.t.has(t.id);
+        return `<button class="a-task" data-t="${t.id}">
+          <span class="rbox ${on ? 'on' : ''}">${on ? ic('check', 14, '#fff', 3) : ''}</span>
+          <span style="flex:1;font-weight:500;font-size:15px" class="${on ? 'done-text' : ''}">${t.title}${t.late && !on ? `<br><span class="late" style="font-size:12px">Atrasada · ${t.late}</span>` : ''}</span>
+          ${t.time ? `<span class="timechip">${ic('clock', 13, 'var(--indigo)', 2.2)}${t.time}</span>` : ''}${shared(t)}
+        </button>`;
+      }).join('')}
+      <div class="a-new">${ic('plus', 20, 'var(--mutedStrong)')}Nova tarefa</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- B ---------- */
+const TYPE = {
+  habit: { label: 'Hábito', color: 'var(--lime)', bg: 'var(--limeSoft)', fg: 'var(--limeInk)' },
+  task: { label: 'Tarefa', color: 'var(--indigo)', bg: 'var(--indigoSoft)', fg: 'var(--indigoStrong)' },
+  chal: { label: 'Desafio', color: 'var(--coral)', bg: 'var(--coralSoft)', fg: 'var(--coralInk)' },
+};
+function renderB() {
+  const k = cnt();
+  const items = [
+    ...habits.map((h) => ({ kind: 'habit', id: h.id, title: h.title, meta: h.meta, time: h.time, period: h.period, on: S.h.has(h.id) })),
+    ...tasks.filter((t) => t.period !== 'late').map((t) => ({ kind: 'task', id: t.id, title: t.title, time: t.time, period: t.period, on: S.t.has(t.id), shared: t.shared })),
+    { kind: 'chal', id: 'c', title: challenge.today, meta: `${challenge.title} · dia ${challenge.day}/${challenge.total}`, time: null, period: 'manha', on: S.c },
+  ].filter((i) => !S.bOff.has(i.kind));
+  const segs = [...habits.map((h) => ['habit', S.h.has(h.id)]), ['chal', S.c], ...tasks.map((t) => ['task', S.t.has(t.id)])]
+    .map(([kd, on]) => `<i style="background:${on ? TYPE[kd].color : 'var(--lineSoft)'}"></i>`).join('');
+  const week = [['D', 6, 'full'], ['S', 7, 'part'], ['T', 8, 'today'], ['Q', 9], ['Q', 10], ['S', 11], ['S', 12]]
+    .map(([d, n, st]) => `<div class="b-day ${st === 'today' ? 'today' : ''}"><span>${d}</span><b>${n}</b><i style="background:${st === 'full' ? 'var(--lime)' : st === 'part' ? 'var(--partner)' : st === 'today' ? 'var(--lime)' : 'var(--line)'}"></i></div>`).join('');
+  const card = (i) => {
+    const T = TYPE[i.kind];
+    const ctrl = i.kind === 'task'
+      ? `<button class="rbox ${i.on ? 'on' : ''}" data-t="${i.id}" style="width:28px;height:28px;border-radius:14px" aria-label="Concluir">${i.on ? ic('check', 15, '#fff', 3) : ''}</button>`
+      : `<button class="sq ${i.on ? 'on' : ''}" ${i.kind === 'habit' ? `data-h="${i.id}"` : 'data-c'} aria-label="Marcar">${i.on ? ic('check', 22, 'var(--ink)', 2.6) : i.kind === 'habit' ? '+1' : ic('bolt', 18, 'var(--coral)')}</button>`;
+    return `<div class="b-item"><div class="b-time">${i.time ?? ''}</div><div class="b-rail"><i style="background:${T.color}"></i></div>
+      <div class="b-card" style="${i.kind === 'chal' ? 'background:var(--coralSoft);border-color:#F8CDBD' : ''}${i.on ? ';opacity:.6' : ''}">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+          <span class="tag" style="align-self:flex-start;background:${T.bg};color:${T.fg}">${T.label}</span>
+          <div class="strong ${i.on ? 'done-text' : ''}" style="font-size:15px">${i.title}</div>
+          ${i.meta ? `<div class="small">${i.meta}</div>` : ''}
+        </div>${i.shared ? shared(i) : ''}${ctrl}</div></div>`;
+  };
+  const sortT = (a, b) => (a.time ?? '99').localeCompare(b.time ?? '99');
+  const period = (key, label, icon, extra = '') => {
+    const list = items.filter((i) => i.period === key).sort(sortT);
+    if (!list.length) return '';
+    let html = list.map(card).join('');
+    if (key === 'tarde') {
+      const idx = list.findIndex((i) => (i.time ?? '00') > '14:12');
+      const parts = list.map(card);
+      parts.splice(idx < 0 ? parts.length : idx, 0, `<div class="b-now"><span>14:12</span><i></i></div>`);
+      html = parts.join('');
+    }
+    return `<div class="b-period"><div class="b-ph">${ic(icon, 15, 'var(--muted)', 2.2)}${label}${extra}</div>${html}</div>`;
+  };
+  const late = tasks.filter((t) => t.period === 'late' && !S.bOff.has('task'));
+  return `
+  ${header(stdRight())}
+  <div class="b-week">${week}</div>
+  <div class="b-prog">
+    <div class="row" style="justify-content:space-between"><span class="strong">${k.done} de ${k.total} feitos</span><span class="small">${habits.length - k.h ? `${habits.length - k.h} hábito(s) pela sequência` : 'Sequência garantida ✓'}</span></div>
+    <div class="b-seg">${segs}</div>
+    <div class="b-legend">${Object.entries(TYPE).map(([kd, T]) => `<button class="b-filter ${S.bOff.has(kd) ? 'off' : ''}" data-f="${kd}"><i style="background:${T.color}"></i>${T.label}s</button>`).join('')}</div>
+  </div>
+  ${late.length ? `<div class="b-period"><div class="b-ph" style="color:var(--danger)">${ic('alert', 15, 'var(--danger)', 2.2)}Atrasadas</div>
+    ${late.map((t) => { const on = S.t.has(t.id); return `<div class="b-late" style="${on ? 'opacity:.6' : ''}"><div style="flex:1"><div class="strong ${on ? 'done-text' : ''}" style="font-size:15px">${t.title}</div><div class="small late">Era para ${t.late}</div></div><button class="rbox ${on ? 'on' : ''}" data-t="${t.id}" style="width:28px;height:28px;border-radius:14px;border-color:var(--danger);${on ? 'background:var(--danger)' : ''}">${on ? ic('check', 15, '#fff', 3) : ''}</button></div>`; }).join('')}</div>` : ''}
+  ${period('dia', 'Ao longo do dia', 'repeat')}
+  ${period('manha', 'Manhã', 'sunrise')}
+  ${period('tarde', 'Tarde', 'sun')}
+  ${period('noite', 'Noite', 'moon')}`;
+}
+
+/* ---------- C ---------- */
+function renderC() {
+  const k = cnt();
+  const f = S.cFilter;
+  const pct = Math.round((k.done / k.total) * 100);
+  const R = 26, L = 2 * Math.PI * R;
+  const stat = (key, label, icon, d, tot) => `<button class="c-stat ${f === key ? 'sel' : ''}" data-cf="${key}"><span>${ic(icon, 14, 'currentColor', 2.4)}${label}</span><b>${d}/${tot}</b></button>`;
+  const lateTasks = tasks.filter((t) => t.late), todayTasks = tasks.filter((t) => !t.late);
+  const taskRow = (t) => { const on = S.t.has(t.id); return `<button class="c-task" data-t="${t.id}"><span class="box ${on ? 'on' : ''}" style="${t.late && !on ? 'border-color:var(--danger)' : ''}">${on ? ic('check', 14, 'var(--lime)', 3) : ''}</span><span style="flex:1;font-weight:500;font-size:15px" class="${on ? 'done-text' : ''}">${t.title}</span>${t.time ? `<span class="timechip">${ic('clock', 13, 'var(--indigo)', 2.2)}${t.time}</span>` : ''}${t.late ? `<span class="small late">${t.late}</span>` : ''}${shared(t)}</button>`; };
+  const show = (key) => f === 'all' || f === key;
+  return `
+  <div class="hdr"><div><div class="kicker">Terça, 8 de dezembro</div><h1 class="title">Boa tarde</h1></div><div class="avatar">${ic('user', 20)}</div></div>
+  <div class="c-hero">
+    <div class="top">
+      <div class="row" style="gap:14px">
+        <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="#C8F04A" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct / 100) * L} ${L}" transform="rotate(-90 32 32)" style="transition:stroke-dasharray .3s"/><text x="32" y="37" text-anchor="middle" fill="#fff" font-family="Space Grotesk" font-weight="700" font-size="15">${pct}%</text></svg>
+        <div><div class="disp" style="font-size:20px">${k.done === k.total ? 'Dia completo!' : `${k.total - k.done} coisas pela frente`}</div><div style="font-size:13px;opacity:.8">${k.done} de ${k.total} feitos hoje</div></div>
+      </div>
+      <div class="streak">${ic('flame', 16, '#C8F04A')}12</div>
+    </div>
+    <div class="c-stats">${stat('habit', 'Hábitos', 'repeat', k.h, habits.length)}${stat('task', 'Tarefas', 'list', k.t, tasks.length)}${stat('chal', 'Desafio', 'bolt', k.c, 1)}</div>
+  </div>
+  ${f !== 'all' ? `<button class="small" data-cf="all" style="align-self:flex-start;font-weight:600;color:var(--indigo);margin-top:-6px">← Mostrar tudo</button>` : ''}
+
+  ${show('habit') ? `<div style="display:flex;flex-direction:column;gap:10px">
+    <div class="c-sh"><h3>${ic('repeat', 18, 'var(--ink)', 2.2)}Hábitos</h3><span class="small">Toque no cartão para marcar</span></div>
+    <div class="c-grid">${habits.map((h) => { const on = S.h.has(h.id); return `<button class="c-tile ${on ? 'is-done' : ''}" data-h="${h.id}" style="${on ? '' : `background:${h.tint};color:${h.ink}`}">
+      <span class="tico">${ic(h.icon, 20, on ? 'var(--lime)' : h.ink)}</span><span class="tchk">${on ? ic('check', 18, 'var(--ink)', 2.8) : '+1'}</span>
+      <span><div class="strong" style="font-size:15px;${on ? '' : 'color:var(--ink)'}">${h.title}</div><div class="small" style="margin-top:2px;${on ? '' : `color:${h.ink};opacity:.8`}">${h.time ? h.time + ' · ' : ''}${h.meta.split(' · ')[0]}</div></span></button>`; }).join('')}</div>
+  </div>` : ''}
+
+  ${show('chal') ? `<div class="c-chal">
+    <div style="flex:1"><div class="row" style="gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)">${ic('bolt', 14, 'var(--coral)', 2.4)}Desafio · dia ${challenge.day}/${challenge.total}</div>
+    <div class="strong ${S.c ? 'done-text' : ''}" style="margin-top:4px;${S.c ? 'color:var(--mutedOnDark)' : ''}">${challenge.today}</div>
+    <div class="prog">${Array.from({ length: 15 }, (_, i) => `<i class="${i < Math.round((challenge.day - (S.c ? 0 : 1)) / 2) ? 'f' : ''}"></i>`).join('')}</div></div>
+    <button class="plus1 ${S.c ? 'on' : ''}" data-c style="width:48px;height:48px;border-radius:14px;${S.c ? '' : 'background:var(--coral);border-color:var(--coral)'}">${ic('check', 22, S.c ? 'var(--ink)' : '#fff', 2.6)}</button>
+  </div>` : ''}
+
+  ${show('task') ? `<div style="display:flex;flex-direction:column;gap:10px">
+    <div class="c-sh"><h3>${ic('list', 18, 'var(--ink)', 2.2)}Tarefas</h3><span class="small">ex.: “médico 15:30”</span></div>
+    <div class="c-tasks">
+      ${lateTasks.length ? `<div class="c-group" style="color:var(--danger);background:#FCEDE8">Atrasadas</div><div style="background:#FEF6F3">${lateTasks.map(taskRow).join('')}</div>` : ''}
+      <div class="c-group">Hoje</div>${todayTasks.map(taskRow).join('')}
+      <div class="a-new" style="border-top:1px solid var(--lineSoft)">${ic('plus', 20, 'var(--mutedStrong)')}Nova tarefa</div>
+    </div>
+  </div>` : ''}`;
+}
+
+/* ---------- montagem ---------- */
+const TABS = [['sun', 'Hoje'], ['flag', 'Metas'], ['bolt', 'Desafios'], ['people', 'Juntos'], ['chart', 'Progresso']];
+document.querySelectorAll('[data-tabs]').forEach((n) => (n.innerHTML = TABS.map(([i, l], x) => `<div class="tab ${x === 0 ? 'on' : ''}">${ic(i, 24, x === 0 ? 'var(--ink)' : 'var(--muted)', 2, x === 0 ? 'var(--lime)' : 'none')}${l}</div>`).join('')));
+document.querySelectorAll('[data-fab]').forEach((n) => (n.innerHTML = ic('mic', 26, 'var(--lime)', 2.2)));
+
+const views = { A: renderA, B: renderB, C: renderC };
+function render() {
+  for (const [id, fn] of Object.entries(views)) {
+    const el = document.getElementById(id), top = el.scrollTop;
+    el.innerHTML = fn();
+    el.scrollTop = top;
+  }
+}
+const toggle = (set, id) => (set.has(id) ? set.delete(id) : set.add(id));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-h],[data-t],[data-c],[data-f],[data-cf]');
+  if (!b) return;
+  if (b.dataset.h) toggle(S.h, b.dataset.h);
+  else if (b.dataset.t) toggle(S.t, b.dataset.t);
+  else if ('c' in b.dataset) S.c = !S.c;
+  else if (b.dataset.f) toggle(S.bOff, b.dataset.f);
+  else if (b.dataset.cf) S.cFilter = S.cFilter === b.dataset.cf ? 'all' : b.dataset.cf;
+  render();
+});
+render();
+</script>
+</body>
+</html>
