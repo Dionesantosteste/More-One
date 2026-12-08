@@ -4,7 +4,8 @@ import { colors } from '@/theme';
 
 export type IconName =
   | 'sun' | 'flag' | 'bolt' | 'people' | 'chart' | 'plus' | 'check' | 'chevron-right' | 'chevron-left'
-  | 'close' | 'flame' | 'alarm' | 'lock' | 'send' | 'mic' | 'refresh' | 'user' | 'trash' | 'qr' | 'share' | 'camera' | 'sparkle';
+  | 'close' | 'flame' | 'alarm' | 'lock' | 'send' | 'mic' | 'refresh' | 'user' | 'trash' | 'qr' | 'share' | 'camera' | 'sparkle'
+  | 'eye' | 'eye-off' | 'mail' | 'moon' | 'sunrise';
 
 interface Props {
   name: IconName;
@@ -91,6 +92,23 @@ export function Icon({ name, size = 24, color = colors.ink, fill = 'none', strok
         </>
       )}
       {name === 'sparkle' && <Path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" {...p} fill={fill} />}
+      {name === 'eye' && (
+        <>
+          <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" {...p} />
+          <Circle cx={12} cy={12} r={3} {...p} />
+        </>
+      )}
+      {name === 'eye-off' && (
+        <Path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" {...p} />
+      )}
+      {name === 'moon' && <Path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" {...p} fill={fill} />}
+      {name === 'sunrise' && <Path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18" {...p} />}
+      {name === 'mail' && (
+        <>
+          <Rect x={3} y={5} width={18} height={14} rx={3} {...p} />
+          <Path d="M4 7l8 6 8-6" {...p} />
+        </>
+      )}
     </Svg>
   );
 }

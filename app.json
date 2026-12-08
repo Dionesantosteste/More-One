@@ -17,7 +17,8 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "O One More usa a câmera para ler o QR de convite do casal.",
         "NSPhotoLibraryUsageDescription": "O One More acessa suas fotos para usar uma imagem de fundo no story do seu dia."
-      }
+      },
+      "appleTeamId": "4NZ3D8L669"
     },
     "android": {
       "package": "com.onemore.habittracker",
@@ -47,6 +48,7 @@
         "expo-camera",
         {
           "cameraPermission": "O One More usa a câmera para ler o QR de convite do casal.",
+          "microphonePermission": "O One More usa o microfone para você criar tarefas e metas falando com o assistente.",
           "recordAudioAndroid": false
         }
       ],
@@ -58,15 +60,17 @@
           "microphonePermission": false
         }
       ],
-      [
-        "expo-notifications",
-        {
-          "color": "#15171A"
-        }
-      ],
       "expo-sharing",
       "expo-font",
-      "./plugins/with-strip-push-entitlement.js"
+      "./plugins/with-strip-push-entitlement.js",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O One More usa o microfone para você criar tarefas e metas falando com o assistente.",
+          "speechRecognitionPermission": "O One More transforma sua fala em texto para o assistente entender o que você quer criar.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
