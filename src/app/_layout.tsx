@@ -72,27 +72,44 @@ function RootStack() {
   }, [firstPaint]);
 
   if (!fontsLoaded || !authReady) return null;
-  if (user && dataError) return <DataError message={dataError.message} onRetry={retryData} />;
-  if (user && !ready) return <Loading />;
   const inside = !!user && !!profile?.onboarded;
+  // Enquanto o perfil carrega, a navegação continua montada e o aviso fica por cima:
+  // desmontar o Stack fazia o roteador voltar para a última tela (o login).
+  const overlay = user && dataError ? 'error' : user && !ready ? 'loading' : null;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={inside}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="assistente" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="compartilhar" options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.ink } }} />
-        <Stack.Screen name="pro" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="desafio/[id]" />
-        <Stack.Screen name="meta/[id]" />
-        <Stack.Screen name="perfil" />
-        <Stack.Screen name="parear" options={{ presentation: 'modal' }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!inside}>
-        <Stack.Screen name="welcome" options={{ contentStyle: { backgroundColor: colors.ink } }} />
-        <Stack.Screen name="entrar" options={{ contentStyle: { backgroundColor: colors.ink } }} />
-      </Stack.Protected>
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Protected guard={inside}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="assistente" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="compartilhar" options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.ink } }} />
+          <Stack.Screen name="pro" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="desafio/[id]" />
+          <Stack.Screen name="meta/[id]" />
+          <Stack.Screen name="perfil" />
+          <Stack.Screen name="parear" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+        {/* Boas-vindas: antes do login e, logado sem perfil, a etapa do nome. */}
+        <Stack.Protected guard={!inside}>
+          <Stack.Screen name="welcome" options={{ contentStyle: { backgroundColor: colors.ink } }} />
+        </Stack.Protected>
+        {/* Login some sozinho ao entrar — o roteador leva para a etapa do nome ou para Hoje. */}
+        <Stack.Protected guard={!user}>
+          <Stack.Screen name="entrar" options={{ contentStyle: { backgroundColor: colors.ink } }} />
+        </Stack.Protected>
+      </Stack>
+      {overlay === 'error' && dataError ? (
+        <View style={StyleSheet.absoluteFill}>
+          <DataError message={dataError.message} onRetry={retryData} />
+        </View>
+      ) : null}
+      {overlay === 'loading' ? (
+        <View style={StyleSheet.absoluteFill}>
+          <Loading />
+        </View>
+      ) : null}
+    </View>
   );
 }
 

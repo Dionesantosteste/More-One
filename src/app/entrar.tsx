@@ -93,7 +93,7 @@ export default function Entrar() {
     try {
       if (mode === 'signup') await signUpWithEmail(name, email, password);
       else await signInWithEmail(email, password);
-      if (router.canGoBack()) router.back();
+      // A tela de login sai sozinha quando a pessoa entra (guard no _layout).
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {
@@ -105,8 +105,7 @@ export default function Entrar() {
     setBusy(true);
     setError(null);
     try {
-      const res = await signInWithApple();
-      if (res && router.canGoBack()) router.back();
+      await signInWithApple();
     } catch (e) {
       setError(authErrorMessage(e));
     } finally {
