@@ -65,6 +65,7 @@ export default function Hoje() {
 
   const taskMenu = (t: Task, shared: boolean) =>
     Alert.alert(t.title, undefined, [
+      { text: 'Editar', onPress: () => router.push({ pathname: '/tarefa/[id]', params: { id: t.id, shared: shared ? '1' : '0' } }) },
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Apagar tarefa', style: 'destructive', onPress: () => void app.deleteTask(t, shared) },
     ]);
@@ -192,6 +193,7 @@ export default function Hoje() {
                 onLongPress={() => taskMenu(t, shared)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: t.done }}
+                accessibilityHint="Toque e segure para editar ou apagar"
                 style={styles.taskRow}
               >
                 <View style={[styles.box, t.done && styles.boxOn]}>{t.done ? <Icon name="check" size={16} color={colors.lime} strokeWidth={3} /> : null}</View>

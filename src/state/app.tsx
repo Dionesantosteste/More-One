@@ -81,6 +81,8 @@ interface AppActions {
   archiveGoal: (goal: Goal) => Promise<void>;
   createTask: (t: Pick<Task, 'title' | 'date' | 'time'>, shared?: boolean) => Promise<void>;
   toggleTask: (task: Task, shared?: boolean) => Promise<void>;
+  /** Muda título, data e/ou horário (`time: null` tira o horário) e reagenda o lembrete. */
+  updateTask: (task: Task, shared: boolean, patch: Partial<Pick<Task, 'title' | 'date' | 'time'>>) => Promise<void>;
   deleteTask: (task: Task, shared?: boolean) => Promise<void>;
   startChallenge: (journey: Journey, startDate: DateKey, withPartner: boolean) => Promise<string>;
   toggleChallengeStep: (run: ChallengeRun, day: number, step: number, totalSteps: number) => Promise<void>;
@@ -324,6 +326,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await updateDoc(taskRef(task, shared), { done: !task.done });
       if (!task.done) void cancelTaskReminder(task.id).catch(() => {});
       else void scheduleTaskReminder({ ...task, done: false }).catch(() => {});
+    },
+    [taskRef],
+  );
+
+  const updateTask = useCallback(
+    async (task: Task, shared: boolean, patch: Partial<Pick<Task, 'title' | 'date' | 'time'>>) => {
+      const changes: Partial<Pick<Task, 'title' | 'date' | 'time'>> = {};
+      if (patch.title !== undefined) changes.title = patch.title.trim();
+      if (patch.date !== undefined) changes.date = patch.date;
+      if (patch.time !== undefined) changes.time = patch.time || null;
+      await updateDoc(taskRef(task, shared), changes);
+      void scheduleTaskReminder({ ...task, ...changes }).catch(() => {});
     },
     [taskRef],
   );
@@ -594,6 +608,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       archiveGoal,
       createTask,
       toggleTask,
+      updateTask,
       deleteTask,
       startChallenge,
       toggleChallengeStep,
@@ -607,7 +622,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       authReady, profileReady, dataError, user, profile, isPro, today, habits, goals, tasks, runs, logs, logIndex, couple, coupleGoals, coupleTasks,
       partnerUid, partnerName, saveProfile, canCreate, createHabit, updateHabit, archiveHabit, toggleCheckIn, applyDraft, updateGoal,
-      archiveGoal, createTask, toggleTask, deleteTask, startChallenge, toggleChallengeStep, abandonChallenge, createInvite, joinCouple,
+      archiveGoal, createTask, toggleTask, updateTask, deleteTask, startChallenge, toggleChallengeStep, abandonChallenge, createInvite, joinCouple,
       leaveCouple, sendNudge, deleteAllData,
     ],
   );
