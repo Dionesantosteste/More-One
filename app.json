@@ -17,7 +17,8 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "O One More usa a câmera para ler o QR de convite do casal.",
         "NSPhotoLibraryUsageDescription": "O One More acessa suas fotos para usar uma imagem de fundo no story do seu dia."
-      }
+      },
+      "appleTeamId": "4NZ3D8L669"
     },
     "android": {
       "package": "com.onemore.habittracker",
@@ -56,12 +57,6 @@
           "photosPermission": "O One More acessa suas fotos para usar uma imagem de fundo no story do seu dia.",
           "cameraPermission": false,
           "microphonePermission": false
-        }
-      ],
-      [
-        "expo-notifications",
-        {
-          "color": "#15171A"
         }
       ],
       "expo-sharing",
