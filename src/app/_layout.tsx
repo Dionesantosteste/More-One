@@ -46,7 +46,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={!inside}>
         <Stack.Screen name="welcome" options={{ contentStyle: { backgroundColor: colors.ink } }} />
-        <Stack.Screen name="entrar" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="entrar" options={{ contentStyle: { backgroundColor: colors.ink } }} />
       </Stack.Protected>
     </Stack>
   );
